@@ -20,7 +20,7 @@
      &   vpara_mks, vperp_cgs, uperp_1kev, duperp, dz, dx
       real:: exkmin, exkmax, prfin, rmin_zoom, rmax_zoom
 
-      integer:: pgopen, ier, nmid, mmid, it, mmax, nmax
+      integer:: pgopen, pgbeg, ier, nmid, mmid, it, mmax, nmax
       integer:: n_theta_max, n_u_max, n_psi_max, idiag, jdiag
 
       integer:: ndisti1, ndisti2, ndisti3, number_points, k, nnodez
@@ -230,12 +230,14 @@
      &     eykmod, ezkmod, exklog, eyklog, ezklog
 
       real:: fmodm(mkpltdim)
-      complex:: z0_table1(ntable, mtable)
-      complex:: z1_table1(ntable, mtable)
-      complex:: z2_table1(ntable, mtable)
-      real:: zetai_table(ntable)
-      real:: dKdL_table(mtable)
-
+!      complex:: z0_table1(ntable, mtable)
+!      complex:: z1_table1(ntable, mtable)
+!      complex:: z2_table1(ntable, mtable)
+!      real:: zetai_table(ntable)
+!      real:: dKdL_table(mtable)
+      complex,dimension(:,:),allocatable:: z0_table1,z1_table1,z2_table1
+      real, dimension(:), allocatable :: zetai_table, dkdl_table
+      
       complex, dimension(:,:), allocatable :: exk, eyk, ezk
 
       real:: fmin, fmax, fminre, fmaxre, fminim, fmaxim, fmin1, isq2,
@@ -299,7 +301,7 @@
 
 !--------------End declarations-------------------
       scalex = 1.0
-      if (eqtype=='mirror') scalex=10.0 !JCW mirror maybe make namelist input
+      if (eqtype=='mirror') scalex=0.25 !JCW mirror maybe make namelist input
 
 
       
@@ -338,7 +340,10 @@
      &        eyk(nkdim1 : nkdim2, mkdim1 : mkdim2),
      &        ezk(nkdim1 : nkdim2, mkdim1 : mkdim2)  )
 
-
+      allocate (zetai_table(ntable), dkdl_table(mtable) )
+      allocate( z0_table1(ntable, mtable), z1_table1(ntable, mtable),
+     &          z2_table1(ntable, mtable) )
+      
       allocate ( xn(nxmx, nymx),
      &   xkti(nxmx, nymx), xkte(nxmx, nymx),
      &   rho(nxmx, nymx), theta(nxmx, nymx), psi(nxmx, nymx),
@@ -418,8 +423,6 @@ c--set default values of input data:
       open(unit=144,file='Eb_spectrum.vtk',status='unknown',
      &                                       form='formatted')
 
-      open(unit=51,file='rho',status='unknown',form='formatted')
-
       open(unit=66,file='bharvey',status='unknown',form='formatted') !also aorsa_flds_xyz.dat in mcgo for nphi=1
       open(unit=57,file='swain',status='unknown',form='formatted')
       open(unit=62,file='murakami',status='unknown', form='formatted')
@@ -478,11 +481,11 @@ c--set default values of input data:
       read(38, 310) ((bcold(i, j), i = 1, nnodex), j = 1, nnodey)
       read(38, 310) ((ccold(i, j), i = 1, nnodex), j = 1, nnodey)
 
-      read (38, 310) ((reomg1a(i, j), i = 1, nnodex), j = 1, nnodey)
-      read (38, 310) ((reomg2a(i, j), i = 1, nnodex), j = 1, nnodey)
-      read (38, 310) ((reomg3a(i, j), i = 1, nnodex), j = 1, nnodey)
+      read(38, 310) ((reomg1a(i, j), i = 1, nnodex), j = 1, nnodey)
+      read(38, 310) ((reomg2a(i, j), i = 1, nnodex), j = 1, nnodey)
+      read(38, 310) ((reomg3a(i, j), i = 1, nnodex), j = 1, nnodey)
 
-      read (38, 310) ((reomglha(i, j), i = 1, nnodex), j = 1, nnodey)
+      read(38, 310) ((reomglha(i, j), i = 1, nnodex), j = 1, nnodey)
 
       read(38, 310) ((xjx(i, j), i = 1, nnodex), j = 1, nnodey)
       read(38, 310) ((xjy(i, j), i = 1, nnodex), j = 1, nnodey)
@@ -492,17 +495,9 @@ c--set default values of input data:
       read(38, 310) ((ey(i, j), i = 1, nnodex), j = 1, nnodey)
       read(38, 310) ((ez(i, j), i = 1, nnodex), j = 1, nnodey)
 
-      read (38, 310) ((xjpxe(i,j), i = 1, nnodex), j = 1, nnodey)
-      read (38, 310) ((xjpye(i,j), i = 1, nnodex), j = 1, nnodey)
-      read (38, 310) ((xjpze(i,j), i = 1, nnodex), j = 1, nnodey)
-
-
-
-      write(51,309) nnodex, nnodey
-      write(51,310) rhoplasm
-      write(51,310) ((rho(i, j), i = 1, nnodex), j = 1, nnodey)
-
-
+      read(38, 310) ((xjpxe(i,j), i = 1, nnodex), j = 1, nnodey)
+      read(38, 310) ((xjpye(i,j), i = 1, nnodex), j = 1, nnodey)
+      read(38, 310) ((xjpze(i,j), i = 1, nnodex), j = 1, nnodey)
 
       read(38, 309) nkx1, nkx2
       read(38, 309) nky1, nky2
@@ -510,8 +505,8 @@ c--set default values of input data:
       nkxplt = 2 * nkx2
       nkyplt = 2 * nky2
 
-      read (38, 310) (xkxsav(n), n = 1, nkxplt)
-      read (38, 310) (xkysav(m), m = 1, nkyplt)
+      read(38, 310) (xkxsav(n), n = 1, nkxplt)
+      read(38, 310) (xkysav(m), m = 1, nkyplt)
 
       read(38, 310) ((exkmod(n, m), n = 1, nkxplt), m = 1, nkyplt)
       read(38, 310) ((eykmod(n, m), n = 1, nkxplt), m = 1, nkyplt)
@@ -552,7 +547,7 @@ c
      &    ezklogmin, ezklogmax)
 
 
-c--   Normalize log's to a maximum value of logmax
+c--   Normalize logs to a maximum value of logmax
       do n = 1, nkxplt
          do m = 1, nkyplt
             if(exklog(n,m) .ne. 0.0)
@@ -873,16 +868,16 @@ c     ncolelec=nred
 c Open graphics device
 
 #ifdef GIZA
-      ier = pgopen('aorsa2d.pdf/pdf')
+      ier = pgbeg(0,'aorsa2d.pdf',1,1)
 #else
-      ier = pgopen('aorsa2d.ps/vcps')
+      ier = pgbeg(0,'aorsa2d.ps/vcps',1,1)
 #endif
 
       if (ier<1) then
-         print*,ier,'PGOPEN failed to open aorsa2d.pdf'
+         print*,ier,'PGBEG failed to open aorsa2d.pdf'
          stop
       else
-         print*,'pgopen aorsa2d.pdf dev #: ',ierr
+         print*,'pgbeg aorsa2d.pdf dev #: ',ierr
       end if
 
 
@@ -894,42 +889,42 @@ c
       CALL PGSCI(1)
       CALL PGSLW(3)
 
-*     -------------------------------
+*     ----------------------------------
 *     plot 2D contours of Z2_table table
-*     -------------------------------
+*     ----------------------------------
       titx = '1 / zeta'
       tity = 'dK/dL'
-
+      if (.false.) then
       title = 'Real z0 table1'
       call ezconc(zetai_table, dKdL_table, real(z0_table1),
      &     ff, nmax, mmax, numb, ntable, mtable, nlevmax,
-     &     title, titx, tity, iflag,1.0)
+     &     title, titx, tity, iflag,0.25)
 
       title = 'Imag z0 table1'
       call ezconc(zetai_table, dKdL_table, aimag(z0_table1),
      &    ff, nmax, mmax,
-     &   numb, ntable, mtable, nlevmax, title, titx, tity, iflag,1.0)
+     &   numb, ntable, mtable, nlevmax, title, titx, tity, iflag,0.25)
 
       title = 'Real z1 table1'
       call ezconc(zetai_table, dKdL_table, real(z1_table1),
      &   ff, nmax, mmax,
-     &   numb, ntable, mtable, nlevmax, title, titx, tity, iflag,1.0)
+     &   numb, ntable, mtable, nlevmax, title, titx, tity, iflag,0.25)
 
       title = 'Imag z1 table1'
       call ezconc(zetai_table, dKdL_table, aimag(z1_table1),
      &    ff, nmax, mmax,
-     &   numb, ntable, mtable, nlevmax, title, titx, tity, iflag,1.0)
+     &   numb, ntable, mtable, nlevmax, title, titx, tity, iflag,0.25)
 
       title = 'Real z2 table1'
       call ezconc(zetai_table, dKdL_table, real(z2_table1),
      &   ff, nmax, mmax,
-     &   numb, ntable, mtable, nlevmax, title, titx, tity, iflag,1.0)
+     &   numb, ntable, mtable, nlevmax, title, titx, tity, iflag,0.25)
 
       title = 'Imag z2 table1'
       call ezconc(zetai_table, dKdL_table, aimag(z2_table1),
      &    ff, nmax, mmax,
-     &   numb, ntable, mtable, nlevmax, title, titx, tity, iflag,1.0)
-
+     &   numb, ntable, mtable, nlevmax, title, titx, tity, iflag,0.25)
+      end if
       titx = 'R (m)'
       tity = 'Z (m)'
 
@@ -2701,7 +2696,7 @@ c--   plot log of E alpha
       title = 'log E alpha(kx, ky)'
       call ezconc(xkxsav, xkysav, exklog, ff, nkxplt, nkyplt, numb,
      &     nkpltdim, mkpltdim, nlevmax, title, titx, tity,
-     &     iflag, 0.25)
+     &     iflag, scalex)
 
       title='3-D plot of log E alpha(kx,ky)'
       titz='log E alpha(kx,ky)'
@@ -2713,7 +2708,7 @@ c--   plot log of E alpha
       title = 'Mod E beta(kx, ky)'
       call ezconc(xkxsav, xkysav, eykmod, ff, nkxplt, nkyplt, numb,
      &     nkpltdim, mkpltdim, nlevmax, title, titx, tity,
-     &     iflag, 0.25)
+     &     iflag, scalex)
 
       title='3-D plot of Mod E beta(kx,ky)'
       titz='Mod E beta(kx,ky)'
@@ -2758,7 +2753,7 @@ c--   plot log of E beta
       title = 'log E beta(kx, ky)'
       call ezconc(xkxsav, xkysav, eyklog, ff, nkxplt, nkyplt, numb,
      &     nkpltdim, mkpltdim, nlevmax, title, titx, tity,
-     &     iflag, 0.25)
+     &     iflag, scalex)
 
       title='3-D plot of log E beta(kx,ky)'
       titz='log E beta(kx,ky)'
@@ -2770,7 +2765,7 @@ c--   plot log of E beta
       title = 'Mod E b(kx, ky)'
       call ezconc(xkxsav, xkysav, ezkmod, ff, nkxplt, nkyplt, numb,
      &     nkpltdim, mkpltdim, nlevmax, title, titx, tity,
-     &     iflag, 0.25)
+     &     iflag, scalex)
 
 
 !        ---------------------------------------------
@@ -3135,9 +3130,6 @@ c      call ezcon3d(capr, y, qsafety, ff, nnodex, nnodey, numb,
 c     &   nxmx, nymx, nlevmax, title, titx, tity, titz)
 
 
-
-
-
       title = 'Spx'
       call ezconc(capr, y, spx, ff, nnodex, nnodey, numb,
      &   nxmx, nymx, nlevmax, title, titx, tity, iflag,scalex)
@@ -3318,16 +3310,16 @@ c      read(38, 310) (gradprlb2_avg(n), n = 1, nnoderho2)
       call pgclos()
 
 #ifdef GIZA
-      ier = pgopen('aorsa_wdot.pdf/pdf')
+      ier = pgbeg(0,'aorsa_wdot.pdf',1,1)
 #else
-      ier = pgopen('aorsa_wdot.ps/vcps')
+      ier = pgbeg(0,'aorsa_wdot.ps/vcps',1,1)
 #endif
       
       if (ier<1) then
-         print*,ier,'PGOPEN failed to open aorsa_wdot.pdf'
+         print*,ier,'PGBEG failed to open aorsa_wdot.pdf'
          stop
       else
-         print*,'pgopen aorsa_wdot.pdf dev #: ',ierr
+         print*,'pgbeg aorsa_wdot.pdf dev #: ',ierr
       end if
 
       title= 'Integral dl/B'
@@ -3494,7 +3486,7 @@ c         write(6, 1312)n, rhon(n), rhon_half(n)
       call ezplot2p(title, titll, titlr, titlb, rhon_half, redotjeavg,
      &   redotjiavg, nnoderho2_half, nrhomax)
 
-!     turn off out15 for plot_only false
+!     turn off out15 for plot_only true
       if (.not. plot_only) then
          write(15, *)
          write(15, *) 'Flux surface driven current'
@@ -5012,16 +5004,16 @@ c Open new graphics device
 
 
 #ifdef GIZA      
-      ier = pgopen('movie.pdf/pdf')
+      ier = pgbeg(0,'movie.pdf',1,1)
 #else
-      ier = pgopen('movie.ps/vcps')
+      ier = pgbeg(0,'movie.ps/vcps',1,1)
 #endif
       
       if (ier<1) then
-         print*,ier,'PGOPEN failed to open movie.pdf'
+         print*,ier,'PGBEG failed to open movie.pdf'
          stop
       else
-         print*,'pgopen amovie.pdf dev #: ',ierr
+         print*,'pgbeg amovie.pdf dev #: ',ierr
       end if
 
       call PGSCH (1.5)
@@ -5075,8 +5067,6 @@ c     &      nxmx, nymx, nlevmax, title, titx, tity, iflag,scalex)
       close (143)
       close (144)
 
-      close (51)
-c      close (61)
       close (66)
       close (68)
       close (57)
@@ -5127,6 +5117,8 @@ c      close (61)
       deallocate ( eplus_flux, eminus_flux, xkperp_flux)
 
       deallocate ( exk, eyk, ezk )
+
+      deallocate(zetai_table, dkdl_table, z0_table1,z1_table1,z2_table1)
 
       deallocate (xn, xkti, xkte, rho, theta, xjz,
      &   psi, xjy, bmod, xjx, xiota, qsafety, ipsi, btau, bzeta,
@@ -5338,7 +5330,7 @@ c--set up contour levels
 
 #ifdef DEBUG
       write(6,*) 'ezconc title: ', title,
-     & ymin,ymax,xmin,xmax
+     & ymin,ymax,xmin,xmax,nlevel
 #endif
       iflag = 0
       if(fmax==0.0 .and. fmin==0.0)then
@@ -5415,20 +5407,27 @@ c--Make a bit larger so the boundary doesn't get clipped
       nysub=0
 
 c--Advance graphics frame and get ready to plot
-
-      call pgsci(nblack)
+      write(*,*) 'checkpt 1 fieldws'
+!      call pgsci(nblack)
       call pgenv(xmin, xmax, ymin, ymax, 1, 0)
+      write(*,*) 'checkpt 1b fieldws'
 
 c Call plotter once for f < 0 (dashed), once for f > 0 (solid lines).
 
       if(nlevlt .gt. 0) then
          
          call pgsci(nmagenta)
-         call pgcont(f, nrmax, nthmax, 1, nr, 1, nth, flevel(ilevlt),
-     &        nlevlt, tr)
+         write(*,*) 'checkpt 1c fieldws',shape(f),nrmax,nthmax,
+     &    nr,nth, ilevlt,nlevlt,ilevgt,nlevgt,
+     &        flevel(ilevlt:ilevlt+nlevlt-1),'xxx',
+     &        flevel(ilevgt:ilevgt+nlevgt-1)
+      write(*,*) 'checkpt 1d fieldws'         
+         call pgcont(f, nrmax, nthmax, 1, nr, 1, nth, 
+     &        flevel(ilevlt:ilevlt+nlevlt-1), nlevlt, tr)
 !         call pgconl(f, nrmax, nthmax, 1, nr, 1, nth, flevel(ilevlt),
 !              nlevlt, tr)
-      endif
+      end if
+      write(*,*) 'checkpt 2 fieldws'
 
       if(nlevgt .gt. 0) then
 #ifdef PDEBUG         
@@ -5442,8 +5441,8 @@ c Call plotter once for f < 0 (dashed), once for f > 0 (solid lines).
          END DO
 #endif
          call pgsci(nblue)
-         call pgcont(f, nrmax, nthmax, 1, nr, 1, nth, flevel(ilevgt),
-     &       nlevgt, tr)
+         call pgcont(f, nrmax, nthmax, 1, nr, 1, nth, 
+     &       flevel(ilevgt:ilevgt+nlevgt-1), nlevgt, tr)
       endif
 
       call pgsci(nblack)

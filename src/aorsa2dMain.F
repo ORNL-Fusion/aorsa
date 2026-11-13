@@ -1,6 +1,6 @@
 
 *----------------------------------------------------------------------
-*     AORSA2D: version 30 (11-28-2026)
+*     AORSA2D: version 30 (10-28-2026)
 *     This version is modernized for fortran 2008, support for mirrors
 *     Anistropic resolution
 *      
@@ -62,18 +62,6 @@
      &    dKdL_max_table, dKdL_min_table, psiorb, sin_antang, cos_antang
       real :: antang_rad,xn00,xn10,xn20,xn30, xn40, xn50, xn60, xn_slo0
 
-
-      character(16):: title
-      character(16):: titll
-      character(16):: titlr
-      character(16):: titlb
-      character(16):: titlx
-      character(16):: titly
-      character(16):: titlz
-      character(16):: tityl
-      character(16):: tityr
-
-
       real :: i_ant, z_load, ranval, nmin1, nmin2, nmin3, nmin4, nmin5
       real :: caprh,fn, fm, nperp, nperp_max, fnmax, fmmax, drho1, nmin6
       real :: Tmini, Tmini2, Tmini3, Tmini4, Tmini5, Tmini6, rho0, rhod1
@@ -101,7 +89,7 @@
       integer :: nnodex_loc, nx_overlap, nnodex_eff
       integer :: nnodey_loc, ny_overlap, nnodey_eff
       integer :: istart, ifinish, jstart, jfinish
-     &  i_seg, j_seg, iseg1, iseg2, jseg1, jseg2, i0, j0
+     &  i_seg, j_seg, iseg1, iseg2, jseg1, jseg2, i0, j0, loc(2)
 
       integer :: nxmx,nymx,ieq, nlmx, nkldim1, nkldim2, nkl, nkl1, nkl2
       integer nmax, mmax
@@ -1901,7 +1889,7 @@ c         write(15, 7017)rhoi10
 *        Recalculate rnz and vphase with major radius from eqdsk
 *        --------------------------------------------- ---------
          if (eqtype=='mirror') then !JCW mirror
-            xkphi0 = pi/antlen  !really ~kz,kr
+            xkphi0 = nphi / antlen  !really ~kz,kr !rant not known yet
          else
             xkphi0 = nphi / rt
          end if
@@ -1970,7 +1958,11 @@ c            write(6, 1022)rnz
                bpol(i,j) = btau(i,j) * bmod(i,j)
                bzeta(i,j) = bzn(i,j)
                if (eqtype=='mirror' .or. eqtype=='dipole') then !JCW mirror
-                  pitch(i,j) = bxn(i,j)/byn(i,j) !1.e10 ! ~ inf JCW
+                  if (abs(byn(i,j)) > 1.e-6) then
+                     pitch(i,j) = bxn(i,j)/byn(i,j)
+                  else
+                     pitch(i,j) = bxn(i,j)/1.e-6
+                  end if
                else
                   pitch(i,j) = btau(i,j) / bzeta(i,j)
                end if
@@ -3037,7 +3029,7 @@ c           if(myid==0)write(6,*)n, m, capr_flux(n,m), xj
 
 c--note curden is in Amps per meter of toroidal length (2.*pi*rt).
       xjantx = curdnx / dx
-      xjanty = curdny / dx
+      xjanty = curdny / dy
       xjantz = curdnz / dx
 
       xjant=sqrt(xjantx**2 + xjanty**2 + xjantz**2) !not used
@@ -3077,7 +3069,7 @@ c     &       capr(i)
 c         if (myid==0)write(6, 1312)n, rn(n), rhon(n), dn(n)
 c         if (myid==0)write(15, 1312)n, rn(n), rhon(n), dn(n)
       end do
-
+      i0 = 0; j0=0
       do i = 1, nnodex
          do j = 1, nnodey
             n = int(rho(i,j) / drho) + 1
@@ -3100,8 +3092,11 @@ c         if (myid==0)write(15, 1312)n, rn(n), rhon(n), dn(n)
          end do
 
       end if
-
-
+      write(*,*) 'i0,j0',i0,j0
+      loc=minloc(int(rho(1:nnodex,1:nnodey) / drho ))
+      i0 = loc(1) ; j0 = loc(2)
+      write(*,*) 'i0,j0',i0,j0
+      
       dr = drho * rmax
 
       do n = 1, nnoderho - 1
@@ -3259,14 +3254,17 @@ c      end if
       dthetant = dthetant0 / 360. * twopi
       yant_max = antlen / 2.0
 
+      xjx = 0 ; xjy = 0 ; xjz = 0
       nant_loop: do k = 1, nant
 
       iant=int((rant - rwleft) / dx) + 1
+      if (iant > nnodex .or. iant < 1) stop 'iant out of bounds'
       jant=int((yant(k) - ybottom) / dy) + 1
+      if (jant > nnodey .or. jant < 1) stop 'jant out of bounds'      
       if(rant .ne. 0.0 .and. k==1 .and. curved_ant) then
          psiant = psi(iant, jant) !change jequat to jant
       end if
-      
+
       do i = 1, nnodex
          do j = 1, nnodey
 
@@ -3364,7 +3362,7 @@ c                  antlc = pi / (xk0 * antlen)
 *     ----------------------------
 *     find maximum antenna current
 *     ----------------------------
-      cur_mod_max = 0.0
+      cur_mod_max = 0.0 ; i_cur_max =0 ; j_cur_max = 0
       do i = 1, nnodex
          do j = 1, nnodey
             cur_mod = sqrt(abs(xjx(i,j))**2 + abs(xjy(i,j))**2 +
@@ -3374,7 +3372,7 @@ c                  antlc = pi / (xk0 * antlen)
                i_cur_max = i
                j_cur_max = j
             end if
-            if (myid==0) write(*,*) 'xjz',i,j,xjz(i,j)
+!            if (myid==0) write(*,*) 'xjz',i,j,xjz(i,j)
          end do
       end do
 
@@ -3662,7 +3660,8 @@ c     &                  (ti6limj - Tmini6) * exp(- drho1 / scrape)
          read(63, state)
 
          ndata = s_nrho_n
-
+         if (minval(s_n_s(1:s_nrho_n,0:s_nspec_th) )< 0.0) 
+     &   stop "density is le zero"
 
 *        ------------------------------------------------------------
 *        Optional: change from stored energy to equivalent kT/e (keV)
@@ -3751,9 +3750,6 @@ c           s_t_s(n,4) = s_t_s(n,4) / (1. + (rhod(n) / rho0)**n1)
                xn_min(n) = s_n_s(n,2)
                xn_maj(n) = s_n_s(n,1)
                xn_beam(n)= s_n_s(n,3)
-
-
-
 
 
                if(eta .gt. 0.0)then
@@ -4451,10 +4447,10 @@ c     &                             + pressi4 pressi5 + pressi6
                vthe0 = sqrt(2.0 * xkte(i,j) / xme)
 
                tauii = 1.0 / xnuii
-               if (eqtype=='mirror') then !JCW mirror
+               if (eqtype/='tokamak') then !JCW mirror, dipole
                   ! The bounce frequency for a mirror is just from axial dist.
                   omgti = vthi0 / (ytop - ybottom)
-                  omgte = vthi0 / (ytop - ybottom)
+                  omgte = vthe0 / (ytop - ybottom)
                else if (eqtype=='tokamak') then
                   omgti =  vthi0 / (rt * qhat)
                   omgte =  vthe0 / (rt * qhat) !qhat is 0 for mirror but never changed from 1.0 initial value
@@ -5179,18 +5175,18 @@ c           call flush
       p_brhs(:) = cmplx(0.0,0.0)
       p_ipiv(:) = 0
 
-
       call descinit( desc_amat, nrow,ncol, mb,nb, 0,0, icontxt,
      &         lld, info )
-      if (.false.) then !(info.ne.0) then
+      
+!      call descinit( desc_amat,nrow,ncol,mb,nb,0,0,icontxt,lld,info )
+!      if (.false.) then (info.ne.0) then
         write(6,*) '** descinit for amat returns info = ', info
         write(6,*) 'lld = ', lld
         write(15,*) '** descinit for amat returns info = ', info
         write(15,*) 'lld = ', lld
         write(6,*) 'nrow,mb: ',nrow,mb
-        write(6,*) 'pzgecon args', nrow,anorm,rcond
 !        stop '** error ** '
-      endif
+      !endif
 
 
       call pzgecon('1', nrow, p_amat, 1, 1, desc_amat, anorm, rcond,
@@ -5230,18 +5226,9 @@ c           call flush
       dKdL_max = 0.0
       dKdL_min = 0.0
 
-!      xjx_max = 0.0
-!      xjy_max = 0.0
-!      xjz_max = 0.0
-
-!      xjx_min = 0.0
-!      xjy_min = 0.0
-!      xjz_min = 0.0
-
       xjx_max = maxval(abs(xjx))
       xjy_max = maxval(abs(xjy))
       xjz_max = maxval(abs(xjz))
-
 
       xjx_min = minval(abs(xjx))
       xjy_min = minval(abs(xjy))
@@ -5249,14 +5236,6 @@ c           call flush
 
       do i = 1, nnodex
          do j = 1, nnodey
-
-!            if(xjx(i,j) .gt. xjx_max) xjx_max = xjx(i,j)
-!            if(xjy(i,j) .gt. xjy_max) xjy_max = xjy(i,j)
-!            if(xjz(i,j) .gt. xjz_max) xjz_max = xjz(i,j)
-
-!            if(xjx(i,j) .lt. xjx_min) xjx_min = xjx(i,j)
-!            if(xjy(i,j) .lt. xjy_min) xjy_min = xjy(i,j)
-!            if(xjz(i,j) .lt. xjz_min) xjz_min = xjz(i,j)
 
             if(psi(i,j) .le. psilim .and. nboundary .eq. 1
      &                               .or. nboundary .eq. 0)then
@@ -6771,6 +6750,10 @@ c        call flush
         write(6,*) 'DONE'
       end if
 
+*       ----------------------------------------------------
+*       1-norm of ORIGINAL matrix (must precede factorization)
+*       ----------------------------------------------------
+      anorm = pzlange('1', nrow, ncol, p_amat, 1, 1, desc_amat, rwork)
 
 *       ---------------------
 *       Call scalapack solver
@@ -6787,10 +6770,12 @@ c        call flush
 *       ------------------------------
 *       Optional: get condition number
 *       ------------------------------
-      anorm = pzlange('1', nrow, ncol, p_amat, 1, 1, desc_amat, rwork)
+!      anorm = pzlange('1', nrow, ncol, p_amat, 1, 1, desc_amat, rwork)
       call pzgecon('1', nrow, p_amat, 1, 1, desc_amat, anorm, rcond,
      &          workn, lwork, rwork, lrwork, info)
 
+      if (myid == 0) write(6,*) 'Condition number is ', rcond,anorm
+      if (myid == 0) write(15,*) 'Condition number is ', rcond,anorm
       if (info.ne.0) then
          write(6,*) 'pzgecon returns info = ', info,lwork,lrwork
          write(15,*) 'pzgecon returns info = ', info,lwork,lrwork
@@ -7147,7 +7132,7 @@ c     &   myid, nproc, icontxt)
 
 
 !     --------------------------------
-!     write out solution in real :: space
+!     write out solution in real space
 !     --------------------------------
 
       if (myid .eq.0) then
@@ -8576,7 +8561,7 @@ c      end if
 
 !*     -------------------------------------------------------
 !*     Calculate E* dot J, Poynting flux (sp), and zero order
-!*     poloidal force (fz0) in real :: space:
+!*     poloidal force (fz0) in real space:
 !*     -------------------------------------------------------
 
       do i = 1, nnodex
@@ -8638,7 +8623,7 @@ c      end if
 c            rhohatx(i,j) = 0.0
 c            rhohaty(i,j) = 0.0
 
-
+!            write(*,*) '*********** Checkpt 0'
             if (i .ne. 1 .and. i .ne. nnodex) then !assumes values at 1,1 are zero.
                if (j .ne. 1 .and. j .ne. nnodey) then
 
@@ -8721,20 +8706,22 @@ c     1               + zi * xky * spy(i) + zi * xkz * spz(i)
 !*           ---------------------------------
 !*           Calculate radial and theta force:
 !*           ---------------------------------
-
+!            write(*,*) '*********** Checkpt 1'
             fpsi0(i, j)  = fx0i2(i, j) * rhohatx(i, j)
      &                   + fy0i2(i, j) * rhohaty(i, j)
 
             ftheta0(i,j) = fy0i2(i, j) * rhohatx(i, j)
      &                   - fx0i2(i, j) * rhohaty(i, j)
-
+!            write(*,*) '*********** Checkpt 2'
+!            write(*,*) 'eta2',eta2,qi2,xn2a(i,j),fpsi0(i,j),capr(i),
+!     &        bpol(i,j)
             if (eta2 .gt. 0) then
             fpsi1(i,j) = 1.0 / (qi2 * xn2a(i, j) )
      &                 * fpsi0(i, j) / (capr(i) * bpol(i, j))
             end if
 
             ftheta1(i,j) = ftheta0(i,j) * bpol(i,j)
-
+!            write(*,*) '*********** Checkpt 3'
 !*           --------------------------------------------------------------
 !*           Calculate driven current from wdote(i,j) for xkprl = nphi / R:
 !*           First calculate C_ehst
@@ -8745,8 +8732,8 @@ c     &                    + uzy(i, j) * xkysav(m)
 c     &                    + uzz(i, j) * xkphi(i)
 
             xkprl = uzz(i, j) * xkphi(i)
-
             akprl = abs(xkprl)
+!            write(*,*) '*********** Checkpt 4',akprl
             if(akprl .lt. 1.0e-05)akprl = 1.0e-05
 
             vphase = omgrf / akprl
@@ -8798,6 +8785,7 @@ c     &                    + uzz(i, j) * xkphi(i)
 c                 c_ehst = 1.0
                end if
             end if
+!            write(*,*) '*********** Checkpt 3'
 
             if (vphase .ge. clight .or. akprl .lt. 1.e-05) c_ehst = 0.0
 

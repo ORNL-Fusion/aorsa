@@ -1,17 +1,9 @@
 
       subroutine cql3d_setup1(netcdf_file, nuper, nupar, xm, &
-     &enorm_factor, vc_mks_cql3d)
+     &  enorm_factor, vc_mks_cql3d)
       use size_mod
 
       USE read_CQL3D
-      ! USE quick_vector_write_m
-!      USE f_expanded_m, only : C_matrix_file, in_file_CQL, &
-!     &  n_u_coeffs, n_theta_coeffs, u_norm, u0_Max_poly, &
-!     &  C_matrix, dens_Maxwell_psi, T_Maxwell_psi,              &
-!     &  read_C_matrix_m, eval_delta_f_exp_m, eval_f_exp_m
-
-!      USE basis_functions_m, only : u_fns_name
-
 
       IMPLICIT NONE
 
@@ -24,39 +16,18 @@
       integer, parameter :: n_theta_dim = 300
       integer, parameter :: n_psi_dim = 64
 
-!     ----------------
-!     450 x 450 modes:
-!     ----------------
-!      integer, parameter :: nmodesmax = 450
-!      integer, parameter :: mmodesmax = 450
-
-      integer, parameter :: nxmx = nmodesmax
-      integer, parameter :: nymx = mmodesmax
-      integer, parameter :: nrhomax = nmodesmax * 2
-
-      integer, parameter :: nkdim1 = - nmodesmax / 2
-      integer, parameter :: nkdim2 =   nmodesmax / 2
-
-      integer, parameter :: mkdim1 = - mmodesmax / 2
-      integer, parameter :: mkdim2 =   mmodesmax / 2
 
       real :: UminPara, UmaxPara, UmaxPerp, dupara, duperp, drho, drho10
       real :: fb, dfb_du, dfb_dtheta, xn_alpha, xne, dfdth
-      real ::  betat, alphat, shapen, shapet, xkt0, xnlim, xktlim
+      real :: betat, alphat, shapen, shapet, xkt0, xnlim, xktlim
       real :: betan, alphan
-
-      real wperp_max, wpar_max, enorm_aorsa_kev
-      real enorm_cql3d_joules, enorm_cql3d_kev
-      real enorm_aorsa_joules, vc_mks_aorsa, vc_ratio, vc_mks_cql3d
+      real :: wperp_max, wpar_max, enorm_aorsa_kev
+      real :: enorm_cql3d_joules, enorm_cql3d_kev
+      real :: enorm_aorsa_joules, vc_mks_aorsa, vc_ratio, vc_mks_cql3d
 
       integer :: nuper, nupar
 
       CHARACTER(128) :: netCDF_file
-
-!      namelist/cql3din/nuper, nupar, rho, UmaxPara, UmaxPerp, n_distribution, &
-!     &   n_expand, lmax, xnurf, ncount, xktev, xn0, amu, &
-!     &   C_matrix_file, n_u_basis, n_theta_basis
-
 
       real, dimension(:),   allocatable :: UPERP, UPARA
       real, dimension(:,:), allocatable :: DFDUPER, DFDUPAR
@@ -73,15 +44,6 @@
       real :: dfdu, dfdtheta
       real :: d2fdu2, d2fdtheta2
 
-!      double precision :: f_cql_n(0 : n_theta_dim, n_u_dim, n_psi_dim)
-!      double precision :: f_cql_sum(n_theta_dim, n_u_dim, n_psi_dim)
-!      double precision :: theta_dp(n_theta_dim, n_psi_dim)
-!      double precision :: pi_dp, piinv_dp
-!      double precision :: f_cql_dp(n_theta_dim, n_u_dim, n_psi_dim)
-
-!      real :: dfdu_cql(n_theta_dim, n_u_dim, n_psi_dim)
-!      real :: dfdtheta_cql(n_theta_dim, n_u_dim, n_psi_dim)
-!      real :: f_aorsa(n_theta_dim, n_u_dim, n_psi_dim)
 
       real, dimension(:,:,:), allocatable :: dfdu_cql
       real, dimension(:,:,:), allocatable :: dfdtheta_cql
@@ -100,22 +62,6 @@
       real, dimension(:,:), allocatable :: dfdth_
       real, dimension(:,:), allocatable :: f_
 
-
-!      real uxx(nxmx, nymx), uxy(nxmx, nymx), uxz(nxmx, nymx), &
-!     &     uyx(nxmx, nymx), uyy(nxmx, nymx), uyz(nxmx, nymx), &
-!     &     uzx(nxmx, nymx), uzy(nxmx, nymx), uzz(nxmx, nymx)
-
-!      complex sig2xx, sig2xy, sig2xz, &
-!     &        sig2yx, sig2yy, sig2yz, &
-!     &        sig2zx, sig2zy, sig2zz
-
-!      real bxn(nxmx, nymx), byn(nxmx, nymx), bzn(nxmx, nymx)
-!      real gradprlb(nxmx, nymx), bmod(nxmx, nymx), bmod_mid(nxmx, nymx)
-!      real xkti2(nxmx, nymx), xn2a(nxmx, nymx)
-!      real capr(nxmx), omgci2(nxmx, nymx), omgp22(nxmx, nymx)
-
-!      real xkxsav(nkdim1 : nkdim2), xkysav(mkdim1 : mkdim2)
-
       integer nzfun, ibessel, lmax, lmin, ndisti2, nphi, m, nbessj
       integer n_distribution
       real delta0, xnuomg, xmi, qi2, omgrf, xk0, v0i
@@ -125,20 +71,21 @@
       real z1, amu1, eta1, xme, zeff, vmax
       real z_alpha, amu_alpha, eta_alpha
 
-      real xktev, xmih, amu, xn0, xmi_alpha, xm
+      real xktev, amu, xn0, xmi_alpha, xm
       ! constants
       real, parameter ::  q = 1.60218e-19, qe = -q, e=q ![J/ev]
       complex, parameter :: zi = cmplx(0.0,1.0)
       real, parameter ::  clight = 299792458, pi = 3.141592654, &
      &       twopi = 2.0 * pi, &
-     &       xmu0 = 4.0*pi*1.e-7, eps0 = 1./(clight**2 * xmu0)
+     &       xmu0 = 4.0*pi*1.e-7, eps0 = 1./(clight**2 * xmu0), &
+             piinv = 1.0 / pi, xmih = 1.660539e-27
 
-      real xnurf, sqx, rho, xlogf, rho10
+      real :: xnurf, sqx, rho, xlogf, rho10
 
       real :: theta_(n_theta_dim), u_(n_u_dim)
       real :: u_cql
 
-      real :: piinv, fl, ugiv, thegiv, fnorm, fmin, fmax, &
+      real :: fl, ugiv, thegiv, fnorm, fmin, fmax, &
      &    vc_mks, u0, alpha, u_dbb, u_norm_mks
 
 
@@ -152,21 +99,12 @@
       open(unit=140, file='f_cql_3D.vtk', status='unknown', &
      &                                              form='formatted')
 
-!      open(unit=115,file='out115',status='unknown', form='formatted')
-!      open(unit=143,file='ahern',status='unknown', form='formatted')
-
       open(unit=50,file='cql3d.out',status='unknown', form='formatted')
 
-
-
-!      open(unit=163, file='cql3d.in', status='old', form='formatted')
-!      rewind(163)
 
 !     --------------------------------
 !     set default values of input data:
 !     --------------------------------
-
-!      C_matrix_file = 'phillips_nstx3.5._C_matrix.dat'
 
       n_distribution = 1
       xktev = 17.1e+03
@@ -186,36 +124,6 @@
       lmax = 4
 
       xnurf = 60.00E+06
-
-
-!-----n_distribution: if (n_distribution .eq. 0) Maxwellian distribution is used
-!-----                if (n_distribution .eq. 1) CQL3D distribution is used from netCDF_file (default)
-!-----                if (n_distribution .eq. 2) Smoothed CQL3D distribution is used from C_matrix_file
-!-----                if (n_distribution .eq. 3) Slowing down distribution is used
-
-!-----xktev   : temperature of Maxwellian in eV when n_distribution = 0
-!-----xn0     : density of Maxwellian in m-3 when n_distribution = 0
-!-----amu     : atomic mass for the Maxwellian species when n_distribution = 0
-
-!-----n_u_basis     : number of u basis functions in smoothed CQL3D distribution
-!-----n_theta_basis : number of theta basis functions in smoothed CQL3D distribution
-
-!-----rho:      radial location at which sigma is calculated
-
-!-----nuper:    number of perpendicular velocities in METS integration grid
-!-----nupar:    number of parallel velocities in METS integration grid
-
-!-----UmaxPerp: maximum perpendicular velocity on METS integration grid
-!-----UmaxPara: maximum parallel velocity on METS integration grid
-
-!-----n_expand: number of terms in cosine(theta) expansion
-!-----          if n_expand = 0 (default) no expansion is done
-
-
-!     ---------------
-!     read input data
-!     ---------------
-!      read (163, cql3din)
 
 
 !       -----------------
@@ -240,13 +148,6 @@
       allocate( dfdu_(n_u_dim, n_theta_dim) )
       allocate( dfdth_(n_u_dim, n_theta_dim) )
       allocate( f_(n_u_dim, n_theta_dim) )
-
-
-      xmih = 1.67e-27
-      piinv = 1.0 / pi
-
-!      pi_dp = 4.0 * datan(1.0d+00)
-!      piinv_dp = 1.0 / pi_dp
 
 
 !     -------------------------------------------------
@@ -882,144 +783,6 @@
  3411 format(6f12.4)
 
 
-
-!     ----------------
-!     Write ahern file
-!     ----------------
-!      write (143, 311) nuper
-!      write (143, 311) nupar
-!      write (143, 311) n_psi
-
-!      write (143, 310) (uperp(i_uperp), i_uperp = 1, nuper)
-!      write (143, 310) (upara(i_upara), i_upara = 1, nupar)
-!      write (143, 310) (rho_a(i_psi), i_psi = 1, n_psi)
-
-
-!      write (143, 310) (((f_cql_cart(i_uperp, i_upara, i_psi), &
-!     &  i_uperp = 1, nuper), i_upara = 1, nupar), i_psi = 1, n_psi)
-
-
-
-!      go to 5000
-
-!      n = 0
-!      m = 0
-!      i = 5
-!      j = 5
-
-!      zi = cmplx(0.0, 1.0)
-!      eps0 = 8.85e-12
-!      xmu0 = 1.26e-06
-!      clight = 1.0 / sqrt(eps0 * xmu0)
-!      pi = 3.141592654
-
-!      omgrf = 2.0 * pi * xnurf
-!      xk0 = omgrf / clight
-
-!      gradprlb(i,j) = 0.0
-
-
-!     -----------------
-!     DIII-D parameters
-!     -----------------
-
-!      qi2 = 1.6e-19
-!      xn2a(i,j) = 0.112920789750647245E+19
-!      xnuomg = 0.0
-!      xkti2(i,j) = xkt0
-
-
-!      omgp22(i,j) =  xn2a(i,j) * qi2**2 / (eps0 * xmi)
-
-
-!      lmin = -lmax
-!      nbessj = lmax + 2
-
-!      capr(i) =  1.56400000000000006
-!      nphi = -15
-
-!      xkxsav(n) =  0.000000000000000000E+00
-!      xkysav(m) =  0.000000000000000000E+00
-!      bxn(i,j) =  0.978610000000000070E-02
-!      byn(i,j) =  -0.837220000000000047E-01
-!      bzn(i,j) =  0.996439999999999992
-!      bmod(i,j) =  2.01040000000000019
-!      bmod_mid(i,j) = 1.62991393393751482
-
-
-!      omgci2(i,j) = qi2 * bmod(i,j) / xmi
-
-!     ---------------------------
-!     Calculate rotation matrix U
-!     ---------------------------
-
-!      sqx = sqrt(1.0 - bxn(i,j)**2)
-
-!      uxx(i, j) =   sqx
-!      uxy(i, j) = - bxn(i, j) * byn(i, j) / sqx
-!      uxz(i, j) = - bxn(i, j) * bzn(i, j) / sqx
-!      uyx(i, j) =   0.0
-!      uyy(i, j) =   bzn(i, j) / sqx
-!      uyz(i, j) = - byn(i, j) / sqx
-!      uzx(i, j) =   bxn(i, j)
-!      uzy(i, j) =   byn(i, j)
-!      uzz(i, j) =   bzn(i, j)
-
-!      nzfun = 0
-
-!      myid = 0
-!      nproc = 1
-!     -------------------------------------
-!     setup Z function table when nzfun = 3
-!     -------------------------------------
-!      if (nzfun .eq. 3) then
-!         iflag = 0
-!         call ztable_setup(myid, iflag)
-!         if(iflag .eq. 1)call ztable_setup(myid, nproc)
-!      end if
-
-
-!      ndisti2 = 0
-
-!      call sigmad_cql3d(i, j, n, m, rho, rho_a,  &
-!     &   gradprlb(i,j), bmod(i,j), bmod_mid(i,j), &
-!     &   xmi, qi2, xn2a(i,j), xnuomg,  &
-!     &   xkti2(i,j), omgci2(i,j), omgp22(i,j), &
-!     &   -lmax, lmax, nzfun, ibessel,          &
-!     &   xkxsav(n), xkysav(m), nphi, capr(i),  &
-!     &   bxn(i,j), byn(i,j), bzn(i,j), &
-!     &   uxx(i,j), uxy(i,j), uxz(i,j), &
-!     &   uyx(i,j), uyy(i,j), uyz(i,j), &
-!     &   uzx(i,j), uzy(i,j), uzz(i,j), &
-!     &   sig2xx, sig2xy, sig2xz, &
-!     &   sig2yx, sig2yy, sig2yz, &
-!     &   sig2zx, sig2zy, sig2zz, &
-!     &   delta0, ndisti2, nupar, nuper, n_psi, &
-!     &   n_psi_dim, &
-!     &   UminPara, UmaxPara, UPERP, UPARA, &
-!     &   vc_mks, df_cql_uprp, df_cql_uprl, nbessj, ncount)
-
-!       ndisti2 = 1
-
-!      call sigmad_cql3d(i, j, n, m, rho, rho_a,  &
-!     &   gradprlb(i,j), bmod(i,j), bmod_mid(i,j),  &
-!     &   xmi, qi2, xn2a(i,j), xnuomg,  &
-!     &   xkti2(i,j), omgci2(i,j), omgp22(i,j), &
-!     &   -lmax, lmax, nzfun, ibessel,          &
-!     &   xkxsav(n), xkysav(m), nphi, capr(i),  &
-!     &   bxn(i,j), byn(i,j), bzn(i,j), &
-!     &   uxx(i,j), uxy(i,j), uxz(i,j), &
-!     &   uyx(i,j), uyy(i,j), uyz(i,j), &
-!     &   uzx(i,j), uzy(i,j), uzz(i,j), &
-!     &   sig2xx, sig2xy, sig2xz, &
-!     &   sig2yx, sig2yy, sig2yz, &
-!     &   sig2zx, sig2zy, sig2zz, &
-!     &   delta0, ndisti2, nupar, nuper, n_psi, &
-!     &   n_psi_dim, &
-!     &   UminPara, UmaxPara, UPERP, UPARA, &
-!     &   vc_mks, df_cql_uprp, df_cql_uprl, nbessj, ncount)
-
-
   310 format(1p,6e12.4)
  3310 format(1p,6e18.10)
   311 format(10i10)
@@ -1027,8 +790,6 @@
 
   312 format(i10, 1p,6e12.4)
 
-
-! 5000 continue
 
 
 !     -----------------
@@ -1064,18 +825,11 @@
 !
 !***********************************************************************
 !
-      subroutine cql3d_setup2(netcdf_file, nuper, nupar, xm, enorm_factor, vc_mks_cql3d)
+      subroutine cql3d_setup2(netcdf_file, nuper, nupar, xm, &
+     &  enorm_factor, vc_mks_cql3d)
       use size_mod
 
       USE read_CQL3D
-      ! USE quick_vector_write_m
-!      USE f_expanded_m, only : C_matrix_file, in_file_CQL, &
-!     &  n_u_coeffs, n_theta_coeffs, u_norm, u0_Max_poly, &
-!     &  C_matrix, dens_Maxwell_psi, T_Maxwell_psi,              &
-!     &  read_C_matrix_m, eval_delta_f_exp_m, eval_f_exp_m
-
-!      USE basis_functions_m, only : u_fns_name
-
 
       IMPLICIT NONE
 
@@ -1088,38 +842,17 @@
       integer, parameter :: n_theta_dim = 300
       integer, parameter :: n_psi_dim = 64
 
-!     ----------------
-!     450 x 450 modes:
-!     ----------------
-!      integer, parameter :: nmodesmax = 450
-!      integer, parameter :: mmodesmax = 450
-
-      integer, parameter :: nxmx = nmodesmax
-      integer, parameter :: nymx = mmodesmax
-      integer, parameter :: nrhomax = nmodesmax * 2
-
-      integer, parameter :: nkdim1 = - nmodesmax / 2
-      integer, parameter :: nkdim2 =   nmodesmax / 2
-
-      integer, parameter :: mkdim1 = - mmodesmax / 2
-      integer, parameter :: mkdim2 =   mmodesmax / 2
-
       real :: UminPara, UmaxPara, UmaxPerp, dupara, duperp, drho, drho10
-      real fb, dfb_du, dfb_dtheta, xn_alpha, xne, dfdth
-      real betat, alphat, shapen, shapet, xkt0, xnlim, xktlim, betan, alphan
-      real wperp_max, wpar_max
-      real       enorm_cql3d_joules, enorm_cql3d_kev,      &
+      real :: fb, dfb_du, dfb_dtheta, xn_alpha, xne, dfdth
+      real :: betat, alphat, shapen, shapet, xkt0, xnlim, xktlim, betan, alphan
+      real :: wperp_max, wpar_max
+      real :: enorm_cql3d_joules, enorm_cql3d_kev,         &
            &     enorm_aorsa_joules, enorm_aorsa_kev,      &
            &     vc_mks_aorsa      , vc_mks_cql3d, vc_ratio
 
       integer :: nuper, nupar
 
       CHARACTER(128) :: netCDF_file
-
-!      namelist/cql3din/nuper, nupar, rho, UmaxPara, UmaxPerp, n_distribution, &
-!     &   n_expand, lmax, xnurf, ncount, xktev, xn0, amu, &
-!     &   C_matrix_file, n_u_basis, n_theta_basis
-
 
       real, dimension(:),   allocatable :: UPERP, UPARA
       real, dimension(:,:), allocatable :: DFDUPER, DFDUPAR
@@ -1133,20 +866,9 @@
       real :: xn(n_psi_dim), xkt(n_psi_dim), xkt_prt(n_psi_dim)
 
       integer :: i_uperp, i_upara
-
-
       real :: dfdu, dfdtheta
       real :: d2fdu2, d2fdtheta2
 
-!      double precision :: f_cql_n(0 : n_theta_dim, n_u_dim, n_psi_dim)
-!      double precision :: f_cql_sum(n_theta_dim, n_u_dim, n_psi_dim)
-!      double precision :: theta_dp(n_theta_dim, n_psi_dim)
-!      double precision :: pi_dp, piinv_dp
-!      double precision :: f_cql_dp(n_theta_dim, n_u_dim, n_psi_dim)
-
-!      real :: dfdu_cql(n_theta_dim, n_u_dim, n_psi_dim)
-!      real :: dfdtheta_cql(n_theta_dim, n_u_dim, n_psi_dim)
-!      real :: f_aorsa(n_theta_dim, n_u_dim, n_psi_dim)
 
       real, dimension(:,:,:), allocatable :: dfdu_cql
       real, dimension(:,:,:), allocatable :: dfdtheta_cql
@@ -1154,26 +876,15 @@
 
 
       real :: f1(n_u_dim), fout
-      real :: f2(n_u_dim, n_theta_dim)
-
-      real :: dfdu_(n_u_dim, n_theta_dim)
-      real :: dfdth_(n_u_dim, n_theta_dim)
-      real :: f_(n_u_dim, n_theta_dim)
-
-!      real uxx(nxmx, nymx), uxy(nxmx, nymx), uxz(nxmx, nymx), &
-!     &     uyx(nxmx, nymx), uyy(nxmx, nymx), uyz(nxmx, nymx), &
-!     &     uzx(nxmx, nymx), uzy(nxmx, nymx), uzz(nxmx, nymx)
-
-!      complex sig2xx, sig2xy, sig2xz, &
-!     &        sig2yx, sig2yy, sig2yz, &
-!     &        sig2zx, sig2zy, sig2zz
-
-!      real bxn(nxmx, nymx), byn(nxmx, nymx), bzn(nxmx, nymx)
-!      real gradprlb(nxmx, nymx), bmod(nxmx, nymx), bmod_mid(nxmx, nymx)
-!      real xkti2(nxmx, nymx), xn2a(nxmx, nymx)
-!      real capr(nxmx), omgci2(nxmx, nymx), omgp22(nxmx, nymx)
-
-!      real xkxsav(nkdim1 : nkdim2), xkysav(mkdim1 : mkdim2)
+      
+!      real :: f2(n_u_dim, n_theta_dim)
+!      real :: dfdu_(n_u_dim, n_theta_dim)
+!      real :: dfdth_(n_u_dim, n_theta_dim)
+!      real :: f_(n_u_dim, n_theta_dim)
+      real, dimension(:,:), allocatable :: f2
+      real, dimension(:,:), allocatable :: dfdu_
+      real, dimension(:,:), allocatable :: dfdth_
+      real, dimension(:,:), allocatable :: f_
 
       integer nzfun, ibessel, lmax, lmin, ndisti2, nphi, m, nbessj
       integer n_distribution
@@ -1184,18 +895,24 @@
       real z1, amu1, eta1, xme, zeff, vmax
       real z_alpha, amu_alpha, eta_alpha
 
-      real xktev, xmih, amu, xn0, xmi_alpha, xm
-      real eps0, clight, xmu0
-      real q, xnurf, sqx, rho, xlogf, rho10
-      complex zi
-
+      real xktev, amu, xn0, xmi_alpha, xm
+      ! constants
+      real, parameter ::  q = 1.60218e-19, qe = -q, e=q ![J/ev]
+      complex, parameter :: zi = cmplx(0.0,1.0)
+      real, parameter ::  clight = 299792458, pi = 3.141592654, &
+     &       twopi = 2.0 * pi, &
+     &       xmu0 = 4.0*pi*1.e-7, eps0 = 1./(clight**2 * xmu0), &
+             piinv = 1.0 / pi, xmih = 1.660539e-27
+      
+      real :: xnurf, sqx, rho, xlogf, rho10
 
       real :: theta_(n_theta_dim), u_(n_u_dim)
-      real :: u_cql, u_aorsa
+      real :: u_cql
 
-      real :: pi, piinv, fl, ugiv, thegiv, fnorm, fmin, fmax, &
-     &    vc_mks, u0, alpha, e, u_dbb, u_norm_mks
+      real :: fl, ugiv, thegiv, fnorm, fmin, fmax, &
+     &    vc_mks, u0, alpha, u_dbb, u_norm_mks
 
+      
       if (n_u_dim < n_u) then
          write(*,*) "CRITICAL max n_u_dim < cql n_u", n_u_dim,n_u
          stop
@@ -1203,25 +920,15 @@
 
 
       open(unit=238,file='out238',status='unknown', form='formatted')
-      open(unit=140, file='f_cql_3D.vtk', status='unknown', &
+      open(unit=140, file='f_cql_3D_f2.vtk', status='unknown', &
      &                                              form='formatted')
 
-!      open(unit=115,file='out115',status='unknown', form='formatted')
-!      open(unit=143,file='ahern',status='unknown', form='formatted')
+      open(unit=50,file='cql3d_f2.out',status='unknown', form='formatted')
 
-      open(unit=50,file='cql3d.out',status='unknown', form='formatted')
-
-
-
-!      open(unit=163, file='cql3d.in', status='old', form='formatted')
-!      rewind(163)
 
 !     --------------------------------
 !     set default values of input data:
 !     --------------------------------
-
-!      C_matrix_file = 'phillips_nstx3.5._C_matrix.dat'
-!      netCDF_file = 'phillips_nstx3.5.2.nc'
 
       n_distribution = 1
       xktev = 17.1e+03
@@ -1243,36 +950,6 @@
       xnurf = 60.00E+06
 
 
-!-----n_distribution: if (n_distribution .eq. 0) Maxwellian distribution is used
-!-----                if (n_distribution .eq. 1) CQL3D distribution is used from netCDF_file (default)
-!-----                if (n_distribution .eq. 2) Smoothed CQL3D distribution is used from C_matrix_file
-!-----                if (n_distribution .eq. 3) Slowing down distribution is used
-
-!-----xktev   : temperature of Maxwellian in eV when n_distribution = 0
-!-----xn0     : density of Maxwellian in m-3 when n_distribution = 0
-!-----amu     : atomic mass for the Maxwellian species when n_distribution = 0
-
-!-----n_u_basis     : number of u basis functions in smoothed CQL3D distribution
-!-----n_theta_basis : number of theta basis functions in smoothed CQL3D distribution
-
-!-----rho:      radial location at which sigma is calculated
-
-!-----nuper:    number of perpendicular velocities in METS integration grid
-!-----nupar:    number of parallel velocities in METS integration grid
-
-!-----UmaxPerp: maximum perpendicular velocity on METS integration grid
-!-----UmaxPara: maximum parallel velocity on METS integration grid
-
-!-----n_expand: number of terms in cosine(theta) expansion
-!-----          if n_expand = 0 (default) no expansion is done
-
-
-!     ---------------
-!     read input data
-!     ---------------
-!      read (163, cql3din)
-
-
 !       -----------------
 !       initialize arrays
 !       -----------------
@@ -1291,14 +968,10 @@
       allocate( dfdtheta_cql(n_theta_dim, n_u_dim, n_psi_dim) )
       allocate( f_aorsa(n_theta_dim, n_u_dim, n_psi_dim) )
 
-
-      e = 1.6e-19 ![J/ev]
-      xmih = 1.67e-27
-      pi = 4.0 * atan(1.0)
-      piinv = 1.0 / pi
-
-!      pi_dp = 4.0 * datan(1.0d+00)
-!      piinv_dp = 1.0 / pi_dp
+      allocate( f2(n_u_dim, n_theta_dim) )
+      allocate( dfdu_(n_u_dim, n_theta_dim) )
+      allocate( dfdth_(n_u_dim, n_theta_dim) )
+      allocate( f_(n_u_dim, n_theta_dim) )
 
 
 !     -------------------------------------------------
@@ -1913,144 +1586,6 @@
  3411 format(6f12.4)
 
 
-
-!     ----------------
-!     Write ahern file
-!     ----------------
-!      write (143, 311) nuper
-!      write (143, 311) nupar
-!      write (143, 311) n_psi
-
-!      write (143, 310) (uperp(i_uperp), i_uperp = 1, nuper)
-!      write (143, 310) (upara(i_upara), i_upara = 1, nupar)
-!      write (143, 310) (rho_a(i_psi), i_psi = 1, n_psi)
-
-
-!      write (143, 310) (((f_cql_cart(i_uperp, i_upara, i_psi), &
-!     &  i_uperp = 1, nuper), i_upara = 1, nupar), i_psi = 1, n_psi)
-
-
-
-!      go to 5000
-
-!      n = 0
-!      m = 0
-!      i = 5
-!      j = 5
-
-!      zi = cmplx(0.0, 1.0)
-!      eps0 = 8.85e-12
-!      xmu0 = 1.26e-06
-!      clight = 1.0 / sqrt(eps0 * xmu0)
-!      pi = 3.141592654
-
-!      omgrf = 2.0 * pi * xnurf
-!      xk0 = omgrf / clight
-
-!      gradprlb(i,j) = 0.0
-
-
-!     -----------------
-!     DIII-D parameters
-!     -----------------
-
-!      qi2 = 1.6e-19
-!      xn2a(i,j) = 0.112920789750647245E+19
-!      xnuomg = 0.0
-!      xkti2(i,j) = xkt0
-
-
-!      omgp22(i,j) =  xn2a(i,j) * qi2**2 / (eps0 * xmi)
-
-
-!      lmin = -lmax
-!      nbessj = lmax + 2
-
-!      capr(i) =  1.56400000000000006
-!      nphi = -15
-
-!      xkxsav(n) =  0.000000000000000000E+00
-!      xkysav(m) =  0.000000000000000000E+00
-!      bxn(i,j) =  0.978610000000000070E-02
-!      byn(i,j) =  -0.837220000000000047E-01
-!      bzn(i,j) =  0.996439999999999992
-!      bmod(i,j) =  2.01040000000000019
-!      bmod_mid(i,j) = 1.62991393393751482
-
-
-!      omgci2(i,j) = qi2 * bmod(i,j) / xmi
-
-!     ---------------------------
-!     Calculate rotation matrix U
-!     ---------------------------
-
-!      sqx = sqrt(1.0 - bxn(i,j)**2)
-
-!      uxx(i, j) =   sqx
-!      uxy(i, j) = - bxn(i, j) * byn(i, j) / sqx
-!      uxz(i, j) = - bxn(i, j) * bzn(i, j) / sqx
-!      uyx(i, j) =   0.0
-!      uyy(i, j) =   bzn(i, j) / sqx
-!      uyz(i, j) = - byn(i, j) / sqx
-!      uzx(i, j) =   bxn(i, j)
-!      uzy(i, j) =   byn(i, j)
-!      uzz(i, j) =   bzn(i, j)
-
-!      nzfun = 0
-
-!      myid = 0
-!      nproc = 1
-!     -------------------------------------
-!     setup Z function table when nzfun = 3
-!     -------------------------------------
-!      if (nzfun .eq. 3) then
-!         iflag = 0
-!         call ztable_setup(myid, iflag)
-!         if(iflag .eq. 1)call ztable_setup(myid, nproc)
-!      end if
-
-
-!      ndisti2 = 0
-
-!      call sigmad_cql3d(i, j, n, m, rho, rho_a,  &
-!     &   gradprlb(i,j), bmod(i,j), bmod_mid(i,j), &
-!     &   xmi, qi2, xn2a(i,j), xnuomg,  &
-!     &   xkti2(i,j), omgci2(i,j), omgp22(i,j), &
-!     &   -lmax, lmax, nzfun, ibessel,          &
-!     &   xkxsav(n), xkysav(m), nphi, capr(i),  &
-!     &   bxn(i,j), byn(i,j), bzn(i,j), &
-!     &   uxx(i,j), uxy(i,j), uxz(i,j), &
-!     &   uyx(i,j), uyy(i,j), uyz(i,j), &
-!     &   uzx(i,j), uzy(i,j), uzz(i,j), &
-!     &   sig2xx, sig2xy, sig2xz, &
-!     &   sig2yx, sig2yy, sig2yz, &
-!     &   sig2zx, sig2zy, sig2zz, &
-!     &   delta0, ndisti2, nupar, nuper, n_psi, &
-!     &   n_psi_dim, &
-!     &   UminPara, UmaxPara, UPERP, UPARA, &
-!     &   vc_mks, df_cql_uprp, df_cql_uprl, nbessj, ncount)
-
-!       ndisti2 = 1
-
-!      call sigmad_cql3d(i, j, n, m, rho, rho_a,  &
-!     &   gradprlb(i,j), bmod(i,j), bmod_mid(i,j),  &
-!     &   xmi, qi2, xn2a(i,j), xnuomg,  &
-!     &   xkti2(i,j), omgci2(i,j), omgp22(i,j), &
-!     &   -lmax, lmax, nzfun, ibessel,          &
-!     &   xkxsav(n), xkysav(m), nphi, capr(i),  &
-!     &   bxn(i,j), byn(i,j), bzn(i,j), &
-!     &   uxx(i,j), uxy(i,j), uxz(i,j), &
-!     &   uyx(i,j), uyy(i,j), uyz(i,j), &
-!     &   uzx(i,j), uzy(i,j), uzz(i,j), &
-!     &   sig2xx, sig2xy, sig2xz, &
-!     &   sig2yx, sig2yy, sig2yz, &
-!     &   sig2zx, sig2zy, sig2zz, &
-!     &   delta0, ndisti2, nupar, nuper, n_psi, &
-!     &   n_psi_dim, &
-!     &   UminPara, UmaxPara, UPERP, UPARA, &
-!     &   vc_mks, df_cql_uprp, df_cql_uprl, nbessj, ncount)
-
-
   310 format(1p,6e12.4)
  3310 format(1p,6e18.10)
   311 format(10i10)
@@ -2058,8 +1593,6 @@
 
   312 format(i10, 1p,6e12.4)
 
-
-! 5000 continue
 
 
 !     -----------------
@@ -2080,6 +1613,11 @@
       deallocate( dfdtheta_cql )
       deallocate( f_aorsa )
 
+      deallocate( f2 )
+      deallocate( dfdu_ )
+      deallocate( dfdth_ )
+      deallocate( f_ )
+      
       close(50)
       close (140)
 

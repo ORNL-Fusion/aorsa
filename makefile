@@ -16,7 +16,7 @@ OBJ_DIR = obj
 INCLUDE_DIRS = 
 LIBS = 
 F90FLAGS = 
-WARNING_FLAGS +=  -check all
+WARNING_FLAGS += 
 
 # per file build warning flags
 ORBIT_F_WARNING_FLAGS =
@@ -89,7 +89,6 @@ OBJ_FFT = \
 OBJ_CQL3D_SETUP = \
  $(OBJ_DIR)/global_data_m.o \
  $(OBJ_DIR)/basis_functions_m.o \
- $(OBJ_DIR)/f_expanded_m.o \
  $(OBJ_DIR)/CQL_kinds_m.o \
  $(OBJ_DIR)/vector_write_m.o \
  $(OBJ_DIR)/read_cql3d.o \
