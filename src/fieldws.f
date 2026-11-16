@@ -301,7 +301,7 @@
 
 !--------------End declarations-------------------
       scalex = 1.0
-      if (eqtype=='mirror') scalex=0.25 !JCW mirror maybe make namelist input
+      if (eqtype=='mirror') scalex=10. !JCW mirror maybe make namelist input
 
 
       
@@ -401,7 +401,7 @@ c--set default values of input data:
       numb = 20
       ycut = -0.0
 
-      if(yminz .eq. -99.99)yminz = -ymaxz
+      if(yminz == -99.99)yminz = -ymaxz
 
 
       open(unit=38,file='out38',status='old',form='formatted')
@@ -855,15 +855,15 @@ c     ncolelec=nred
       ncolion=naqua
       ncolelec=nyellow
 
-      if (ibackground.eq.1)then
-         ncolbox=nred
-         ncolbrd=nwheat
-      end if
+!      if (ibackground==1)then
+!         ncolbox=nred
+!         ncolbrd=nwheat
+!      end if
 
-      if (ibackground.eq.0)then
-         ncolbox=nblack
-         ncolbrd=nblack
-      end if
+!      if (ibackground==0)then
+!         ncolbox=nblack
+!         ncolbrd=nblack
+!      end if
 
 c Open graphics device
 
@@ -931,23 +931,23 @@ c
       title = '|B|_{mid} surfaces'
       call ezconc(capr, y, bmod_mid, ff, nnodex, nnodey, 50,
      &   nxmx, nymx, nlevmax, title, titx, tity, iflag,scalex)
-      if (iflag .eq. 0) call boundary(capr, y, rho, ff, nnodex,
-     &     nnodey, numb, nxmx, nymx, nlevmax, title, titx, tity,
+       if (iflag == 0) call boundary(capr, y, rho, [1.0], nnodex,
+     &     nnodey, numb, nxmx, nymx, 1, title, titx, tity,
      &     scalex)
 
 
       title = 'Bratio surfaces'
       call ezconc(capr, y, bratio, ff, nnodex, nnodey, numb,
      &   nxmx, nymx, nlevmax, title, titx, tity, iflag,scalex)
-      if (iflag .eq. 0) call boundary(capr, y, rho, ff, nnodex,
-     &     nnodey, numb, nxmx, nymx, nlevmax, title, titx, tity,
+       if (iflag == 0) call boundary(capr, y, rho, [1.0], nnodex,
+     &     nnodey, numb, nxmx, nymx, 1, title, titx, tity,
      &     scalex)
 
       title = 'ipsi'
       call ezconc(capr, y, ipsi, ff, nnodex, nnodey, numb,
      &   nxmx, nymx, nlevmax, title, titx, tity, iflag,scalex)
-      if (iflag .eq. 0) call boundary (capr, y, rho, ff, nnodex,
-     &     nnodey, numb, nxmx, nymx, nlevmax, title, titx, tity,
+       if (iflag == 0) call boundary(capr, y, rho, [1.0], nnodex,
+     &     nnodey, numb, nxmx, nymx, 1, title, titx, tity,
      &     scalex)
 
       title= 'I(psi) '
@@ -960,8 +960,8 @@ c
       title = 'R*B_{pol}-mid2 surfaces'
       call ezconc(capr, y, capr_bpol_mid2, ff, nnodex, nnodey, numb,
      &   nxmx, nymx, nlevmax, title, titx, tity, iflag,scalex)
-      if (iflag .eq. 0) call boundary(capr, y, rho, ff, nnodex,
-     &     nnodey, numb, nxmx, nymx, nlevmax, title, titx, tity,
+       if (iflag == 0) call boundary(capr, y, rho, [1.0], nnodex,
+     &     nnodey, numb, nxmx, nymx, 1, title, titx, tity,
      &     scalex)
 
 
@@ -1143,8 +1143,8 @@ c     &    nnodex, nxmx, xnmin, xnmax, rmin_zoom, rmax_zoom)
       title = 'Contour plot of density'
       call ezconc(capr, y, xn, ff, nnodex, nnodey, numb,
      &   nxmx, nymx, nlevmax, title, titx, tity, iflag,scalex)
-      if (iflag .eq. 0) call boundary(capr, y, rho, ff, nnodex,
-     &     nnodey, numb, nxmx, nymx, nlevmax, title, titx, tity,
+       if (iflag == 0) call boundary(capr, y, rho, [1.0], nnodex,
+     &     nnodey, numb, nxmx, nymx, 1, title, titx, tity,
      &     scalex)
 
       title= 'Flux surface average redotj'
@@ -1332,8 +1332,8 @@ c      end do
       title = 'Toroidal angular speed G(psi)'
       call ezconc(capr, y, gpsi, ff, nnodex, nnodey, numb,
      &   nxmx, nymx, nlevmax, title, titx, tity, iflag,scalex)
-      if (iflag .eq. 0) call boundary (capr, y, rho, ff, nnodex,
-     &     nnodey, numb, nxmx, nymx, nlevmax, title, titx, tity,
+       if (iflag == 0) call boundary(capr, y, rho, [1.0], nnodex,
+     &     nnodey, numb, nxmx, nymx, 1, title, titx, tity,
      &     scalex)
 
 *     -----------------------
@@ -1360,8 +1360,8 @@ c      end do
       title = 'Poloidal speed/B_{pol} = K(psi)'
       call ezconc(capr, y, kpsi, ff, nnodex, nnodey, numb,
      &   nxmx, nymx, nlevmax, title, titx, tity, iflag,scalex)
-      if (iflag .eq. 0) call boundary (capr, y, rho, ff, nnodex,
-     &     nnodey, numb, nxmx, nymx, nlevmax, title, titx, tity,
+       if (iflag == 0) call boundary(capr, y, rho, [1.0], nnodex,
+     &     nnodey, numb, nxmx, nymx, 1, title, titx, tity,
      &     scalex)
 
 *     -----------------------
@@ -1388,8 +1388,8 @@ c      end do
       title = 'Toroidal velocity (uzeta)'
       call ezconc(capr, y, uzeta, ff, nnodex, nnodey, numb,
      &   nxmx, nymx, nlevmax, title, titx, tity, iflag,scalex)
-      if (iflag .eq. 0) call boundary (capr, y, rho, ff, nnodex,
-     &     nnodey, numb, nxmx, nymx, nlevmax, title, titx, tity,
+       if (iflag == 0) call boundary(capr, y, rho, [1.0], nnodex,
+     &     nnodey, numb, nxmx, nymx, 1, title, titx, tity,
      &     scalex)
 
 *     -----------------------
@@ -1418,8 +1418,8 @@ c      end do
       title = 'Poloidal velocity (utheta)'
       call ezconc(capr, y, utheta, ff, nnodex, nnodey, numb,
      &   nxmx, nymx, nlevmax, title, titx, tity, iflag,scalex)
-      if (iflag .eq. 0) call boundary (capr, y, rho, ff, nnodex,
-     &     nnodey, numb, nxmx, nymx, nlevmax, title, titx, tity,
+       if (iflag == 0) call boundary(capr, y, rho, [1.0], nnodex,
+     &     nnodey, numb, nxmx, nymx, 1, title, titx, tity,
      &     scalex)
 
 *     -----------------------
@@ -1447,8 +1447,8 @@ c      end do
       title = 'ExB shearing rate (omgexb)'
       call ezconc(capr, y, omgexb, ff, nnodex, nnodey, numb,
      &   nxmx, nymx, nlevmax, title, titx, tity, iflag,scalex)
-      if (iflag .eq. 0) call boundary (capr, y, rho, ff, nnodex,
-     &     nnodey, numb, nxmx, nymx, nlevmax, title, titx, tity,
+       if (iflag == 0) call boundary(capr, y, rho, [1.0], nnodex,
+     &     nnodey, numb, nxmx, nymx, 1, title, titx, tity,
      &     scalex)
 
 *     -----------------------
@@ -1519,8 +1519,8 @@ c      end do
       title = 'collisionality (nu_star)'
       call ezconc(capr, y, nu_star, ff, nnodex, nnodey, numb,
      &   nxmx, nymx, nlevmax, title, titx, tity, iflag,scalex)
-      if (iflag .eq. 0) call boundary (capr, y, rho, ff, nnodex,
-     &     nnodey, numb, nxmx, nymx, nlevmax, title, titx, tity,
+       if (iflag == 0) call boundary(capr, y, rho, [1.0], nnodex,
+     &     nnodey, numb, nxmx, nymx, 1, title, titx, tity,
      &     scalex)
 
 
@@ -1555,7 +1555,7 @@ c
       dy = y(2) - y(1)
       jcut = int((ycut - y(1) - dy / 2.0) / dy) + 1
 
-      if (ycut .eq. 0.0)jcut = jmid
+      if (ycut == 0.0)jcut = jmid
 
       do i = 1, nnodex
          fmidre(i) = wdote(i, jcut)
@@ -1598,7 +1598,7 @@ c
       dy = y(2) - y(1)
       jcut = int((ycut - y(1) - dy / 2.0) / dy) + 1
 
-      if (ycut .eq. 0.0)jcut = jmid
+      if (ycut == 0.0)jcut = jmid
 
       do i = 1, nnodex
          fmidre(i) = fz0e(i, jcut)
@@ -1624,13 +1624,13 @@ c
 
 c--Contour plots using 16 contour levels:
 
-      if (ibackground.eq.1)then
+      if (ibackground==1)then
 c        black background
          ncollin = ncyan
          ncolln2 = nblueviolet
       end if
 
-      if (ibackground.eq.0)then
+      if (ibackground==0)then
 c        white background
          ncollin = nblue
          ncolln2 = nyellow
@@ -1688,8 +1688,8 @@ c
       title = 'Contour plot of psi'
       call ezconc(capr, y, fmod, ff, nnodex, nnodey, numb,
      &   nxmx, nymx, nlevmax, title, titx, tity, iflag,scalex)
-       if (iflag .eq. 0) call boundary(capr, y, rho, ff, nnodex,
-     &     nnodey, numb, nxmx, nymx, nlevmax, title, titx, tity,
+       if (iflag == 0) call boundary(capr, y, rho, [1.0], nnodex,
+     &     nnodey, numb, nxmx, nymx, 1, title, titx, tity,
      &     scalex)
 
 *     --------------------
@@ -1721,8 +1721,8 @@ c
       title = 'Mod 1/B surfaces'
       call ezconc(capr, y, fmod, ff, nnodex, nnodey, numb,
      &   nxmx, nymx, nlevmax, title, titx, tity, iflag,scalex)
-       if (iflag .eq. 0) call boundary(capr, y, rho, ff, nnodex,
-     &     nnodey, numb, nxmx, nymx, nlevmax, title, titx, tity,
+       if (iflag == 0) call boundary(capr, y, rho, [1.0], nnodex,
+     &     nnodey, numb, nxmx, nymx, 1, title, titx, tity,
      &     scalex)
 
 
@@ -1731,9 +1731,9 @@ c
          title = 'Contour plot of theta'
          call ezconc(capr, y, theta, ff, nnodex, nnodey, 28,
      &        nxmx, nymx, nlevmax, title, titx, tity, iflag,scalex)
-         if (iflag .eq. 0) call boundary(capr, y, rho, ff, nnodex,
-     &        nnodey, numb, nxmx, nymx, nlevmax, title, titx, tity,
-     &        scalex)
+       if (iflag == 0) call boundary(capr, y, rho, [1.0], nnodex,
+     &     nnodey, numb, nxmx, nymx, 1, title, titx, tity,
+     &     scalex)
 
       end if
       
@@ -1749,15 +1749,15 @@ c--   Plot xkperp_cold:
       title = 'Re xkperp cold'
       call ezconc(capr, y, freal, ff, nnodex, nnodey, numb,
      &   nxmx, nymx, nlevmax, title, titx, tity, iflag,scalex)
-       if (iflag .eq. 0) call boundary(capr, y, rho, ff, nnodex,
-     &     nnodey, 1, nxmx, nymx, nlevmax, title, titx, tity,
+       if (iflag == 0) call boundary(capr, y, rho, [1.0], nnodex,
+     &     nnodey, numb, nxmx, nymx, 1, title, titx, tity,
      &     scalex)
 
       title = 'Im xkperp cold'
       call ezconc(capr, y, fimag, ff, nnodex, nnodey, numb,
      &   nxmx, nymx, nlevmax, title, titx, tity, iflag,scalex)
-       if (iflag .eq. 0) call boundary(capr, y, rho, ff, nnodex,
-     &     nnodey, 1, nxmx, nymx, nlevmax, title, titx, tity,
+       if (iflag == 0) call boundary(capr, y, rho, [1.0], nnodex,
+     &     nnodey, numb, nxmx, nymx, 1, title, titx, tity,
      &     scalex)
 
 
@@ -1820,8 +1820,8 @@ c--   Plot xkperp_cold2 in 2D:
       title = 'Re xkperp cold2'
       call ezconc(capr, y, freal, ff, nnodex, nnodey, numb,
      &   nxmx, nymx, nlevmax, title, titx, tity, iflag,scalex)
-      if (iflag .eq. 0) call boundary(capr, y, rho, ff, nnodex,
-     &     nnodey, 1, nxmx, nymx, nlevmax, title, titx, tity,
+       if (iflag == 0) call boundary(capr, y, rho, [1.0], nnodex,
+     &     nnodey, numb, nxmx, nymx, 1, title, titx, tity,
      &     scalex)
 
 
@@ -1836,8 +1836,8 @@ c--   Plot Acold in 2D:
       title = 'Re Acold (resonance)'
       call ezconc(capr, y, freal, ff, nnodex, nnodey, 1,
      &   nxmx, nymx, nlevmax, title, titx, tity, iflag,scalex)
-      if (iflag .eq. 0) call boundary(capr, y, rho, ff, nnodex,
-     &     nnodey, 1, nxmx, nymx, nlevmax, title, titx, tity,
+       if (iflag == 0) call boundary(capr, y, rho, [1.0], nnodex,
+     &     nnodey, numb, nxmx, nymx, 1, title, titx, tity,
      &     scalex)
 
 
@@ -1853,8 +1853,8 @@ c--   Plot Bcold in 2D:(slow wave cutoff)
       title = 'Re Bcold (slow wave cutoff)'
       call ezconc(capr, y, freal, ff, nnodex, nnodey, 1,
      &   nxmx, nymx, nlevmax, title, titx, tity, iflag,scalex)
-      if (iflag .eq. 0) call boundary(capr, y, rho, ff, nnodex,
-     &     nnodey, 1, nxmx, nymx, nlevmax, title, titx, tity,
+       if (iflag == 0) call boundary(capr, y, rho, [1.0], nnodex,
+     &     nnodey, numb, nxmx, nymx, 1, title, titx, tity,
      &     scalex)
 
 
@@ -1870,12 +1870,9 @@ c--   Plot Ccold in 2D:(fast wave cutoff)
       title = 'Re Ccold (fast wave cutoff)'
       call ezconc(capr, y, freal, ff, nnodex, nnodey, 1,
      &   nxmx, nymx, nlevmax, title, titx, tity, iflag,scalex)
-      if (iflag .eq. 0) call boundary(capr, y, rho, ff, nnodex,
-     &     nnodey, 1, nxmx, nymx, nlevmax, title, titx, tity,
+       if (iflag == 0) call boundary(capr, y, rho, [1.0], nnodex,
+     &     nnodey, numb, nxmx, nymx, 1, title, titx, tity,
      &     scalex)
-
-c      call ezconz(capr, y, freal, ff, nnodex, nnodey, 1,
-c     &   nxmx, nymx, nlevmax, title, titx, tity)
 
 
 *     -----------------------
@@ -1891,8 +1888,8 @@ c     &   nxmx, nymx, nlevmax, title, titx, tity)
       title = 'Majority resonant surfaces'
       call ezconc(capr, y, fmod, ff, nnodex, nnodey, 15,
      &   nxmx, nymx, nlevmax, title, titx, tity, iflag,scalex)
-       if (iflag .eq. 0) call boundary(capr, y, rho, ff, nnodex,
-     &     nnodey, numb,nxmx, nymx, nlevmax, title, titx, tity,
+       if (iflag == 0) call boundary(capr, y, rho, [1.0], nnodex,
+     &     nnodey, numb, nxmx, nymx, 1, title, titx, tity,
      &     scalex)
 
 
@@ -1905,8 +1902,8 @@ c     &   nxmx, nymx, nlevmax, title, titx, tity)
       title = 'Minority resonant surfaces'
       call ezconc(capr, y, fmod, ff, nnodex, nnodey, 15,
      &   nxmx, nymx, nlevmax, title, titx, tity, iflag,scalex)
-       if (iflag .eq. 0) call boundary(capr, y, rho, ff, nnodex,
-     &     nnodey, numb, nxmx, nymx, nlevmax, title, titx, tity,
+       if (iflag == 0) call boundary(capr, y, rho, [1.0], nnodex,
+     &     nnodey, numb, nxmx, nymx, 1, title, titx, tity,
      &     scalex)
 
 
@@ -1919,8 +1916,8 @@ c     &   nxmx, nymx, nlevmax, title, titx, tity)
       title = 'Species 3 resonant surfaces'
       call ezconc(capr, y, fmod, ff, nnodex, nnodey, 15,
      &   nxmx, nymx, nlevmax, title, titx, tity, iflag,scalex)
-       if (iflag .eq. 0) call boundary(capr, y, rho, ff, nnodex,
-     &     nnodey, numb, nxmx, nymx, nlevmax, title, titx, tity,
+       if (iflag == 0) call boundary(capr, y, rho, [1.0], nnodex,
+     &     nnodey, numb, nxmx, nymx, 1, title, titx, tity,
      &     scalex)
 
       do i = 1, nnodex
@@ -1932,30 +1929,31 @@ c     &   nxmx, nymx, nlevmax, title, titx, tity)
       title = 'Lower hybrid resonant surface'
       call ezconc(capr, y, fmod, ff, nnodex, nnodey, 1,
      &   nxmx, nymx, nlevmax, title, titx, tity, iflag,scalex)
-       if (iflag .eq. 0) call boundary(capr, y, rho, ff, nnodex,
-     &     nnodey, numb, nxmx, nymx, nlevmax, title, titx, tity,
+       if (iflag == 0) call boundary(capr, y, rho, [1.0], nnodex,
+     &     nnodey, numb, nxmx, nymx, 1, title, titx, tity,
      &     scalex)
 
 
       title = 'Contour plot of Janty'
       call ezconc(capr, y, xjy, ff, nnodex, nnodey, 2,
      &   nxmx, nymx, nlevmax, title, titx, tity, iflag,scalex)
-       if (iflag .eq. 0) call boundary(capr, y, rho, ff, nnodex,
-     &     nnodey, numb, nxmx, nymx, nlevmax, title, titx, tity,
+       if (iflag == 0) call boundary(capr, y, rho, [1.0], nnodex,
+     &     nnodey, numb, nxmx, nymx, 1, title, titx, tity,
      &     scalex)
+
 
       title = 'Contour plot of Jantx'
       call ezconc(capr, y, xjx, ff, nnodex, nnodey, 2,
      &   nxmx, nymx, nlevmax, title, titx, tity, iflag,scalex)
-       if (iflag .eq. 0) call boundary(capr, y, rho, ff, nnodex,
-     &     nnodey, numb, nxmx, nymx, nlevmax, title, titx, tity,
+       if (iflag == 0) call boundary(capr, y, rho, [1.0], nnodex,
+     &     nnodey, numb, nxmx, nymx, 1, title, titx, tity,
      &     scalex)
 
       title = 'Contour plot of Jantz'
       call ezconc(capr, y, xjz, ff, nnodex, nnodey, 2,
      &   nxmx, nymx, nlevmax, title, titx, tity, iflag,scalex)
-       if (iflag .eq. 0) call boundary(capr, y, rho, ff, nnodex,
-     &     nnodey, numb, nxmx, nymx, nlevmax, title, titx, tity,
+       if (iflag == 0) call boundary(capr, y, rho, [1.0], nnodex,
+     &     nnodey, numb, nxmx, nymx, 1, title, titx, tity,
      &     scalex)
 
       do i = 1, nnodex
@@ -1969,12 +1967,9 @@ c     &   nxmx, nymx, nlevmax, title, titx, tity)
       title = 'Real E alpha'
       call ezconc(capr, y, freal, ff, nnodex, nnodey, numb,
      &   nxmx, nymx, nlevmax, title, titx, tity, iflag,scalex)
-      if (iflag .eq. 0) call boundary (capr, y, rho, ff, nnodex,
-     &     nnodey, numb, nxmx, nymx, nlevmax, title, titx, tity,
+       if (iflag == 0) call boundary(capr, y, rho, [1.0], nnodex,
+     &     nnodey, numb, nxmx, nymx, 1, title, titx, tity,
      &     scalex)
-
-c      call ezconz(capr, y, freal, ff, nnodex, nnodey, numb,
-c     &   nxmx, nymx, nlevmax, title, titx, tity)
 
 
 !     --------------------------------------
@@ -2039,8 +2034,8 @@ c     &   nxmx, nymx, nlevmax, title, titx, tity)
       title = 'Imag E alpha'
       call ezconc(capr, y, fimag, ff, nnodex, nnodey, numb,
      &   nxmx, nymx, nlevmax, title, titx, tity, iflag,scalex)
-      if (iflag .eq. 0) call boundary (capr, y, rho, ff, nnodex,
-     &     nnodey, numb, nxmx, nymx, nlevmax, title, titx, tity,
+       if (iflag == 0) call boundary(capr, y, rho, [1.0], nnodex,
+     &     nnodey, numb, nxmx, nymx, 1, title, titx, tity,
      &     scalex)
 
       do i = 1, nnodex
@@ -2052,16 +2047,16 @@ c     &   nxmx, nymx, nlevmax, title, titx, tity)
       title = 'Real Ebeta'
       call ezconc(capr, y, freal, ff, nnodex, nnodey, numb,
      &   nxmx, nymx, nlevmax, title, titx, tity, iflag,scalex)
-      if (iflag .eq. 0) call boundary (capr, y, rho, ff, nnodex,
-     &     nnodey, numb, nxmx, nymx, nlevmax, title, titx, tity,
+       if (iflag == 0) call boundary(capr, y, rho, [1.0], nnodex,
+     &     nnodey, numb, nxmx, nymx, 1, title, titx, tity,
      &     scalex)
 
 
       title = 'Imag Ebeta'
       call ezconc(capr, y, fimag, ff, nnodex, nnodey, numb,
      &   nxmx, nymx, nlevmax, title, titx, tity, iflag,scalex)
-      if (iflag .eq. 0) call boundary (capr, y, rho, ff, nnodex,
-     &     nnodey, numb, nxmx, nymx, nlevmax, title, titx, tity,
+       if (iflag == 0) call boundary(capr, y, rho, [1.0], nnodex,
+     &     nnodey, numb, nxmx, nymx, 1, title, titx, tity,
      &     scalex)
 
 
@@ -2075,16 +2070,16 @@ c     &   nxmx, nymx, nlevmax, title, titx, tity)
       title = 'Real Eb'
       call ezconc(capr, y, freal, ff, nnodex, nnodey, numb,
      &   nxmx, nymx, nlevmax, title, titx, tity, iflag,scalex)
-      if (iflag .eq. 0) call boundary (capr, y, rho, ff, nnodex,
-     &     nnodey, numb, nxmx, nymx, nlevmax, title, titx, tity,
+       if (iflag == 0) call boundary(capr, y, rho, [1.0], nnodex,
+     &     nnodey, numb, nxmx, nymx, 1, title, titx, tity,
      &     scalex)
 
 
-      call pseudo(capr*scalex, y, freal, ff, nnodex, nnodey, numb,
-     &   nxmx, nymx, nlevmax, title, titx, tity, iflag)
-      if (iflag .eq. 0) call boundary (capr, y, rho, ff, nnodex,
-     &     nnodey, numb, nxmx, nymx, nlevmax, title, titx, tity,
-     &     scalex)
+!      call pseudo(capr*scalex, y, freal, ff, nnodex, nnodey, numb,
+!     &   nxmx, nymx, nlevmax, title, titx, tity, iflag,scalex)
+!      if (iflag == 0) call boundary (capr, y, rho, [1.0], nnodex,
+!     &     nnodey, numb, nxmx, nymx, 1.0 title, titx, tity,
+!     &     scalex)
 
 
       write(140, 3966)
@@ -2101,8 +2096,8 @@ c     &   nxmx, nymx, nlevmax, title, titx, tity)
       title = 'Imag Eb'
       call ezconc(capr, y, fimag, ff, nnodex, nnodey, numb,
      &   nxmx, nymx, nlevmax, title, titx, tity, iflag,scalex)
-      if (iflag .eq. 0) call boundary (capr, y, rho, ff, nnodex,
-     &     nnodey, numb, nxmx, nymx, nlevmax, title, titx, tity,
+       if (iflag == 0) call boundary(capr, y, rho, [1.0], nnodex,
+     &     nnodey, numb, nxmx, nymx, 1, title, titx, tity,
      &     scalex)
 
 c
@@ -2118,8 +2113,8 @@ c
       title = 'Real Je_{alpha}'
       call ezconc(capr, y, freal, ff, nnodex, nnodey, numb,
      &   nxmx, nymx, nlevmax, title, titx, tity, iflag,scalex)
-      if (iflag .eq. 0) call boundary (capr, y, rho, ff, nnodex,
-     &     nnodey, numb, nxmx, nymx, nlevmax, title, titx, tity,
+       if (iflag == 0) call boundary(capr, y, rho, [1.0], nnodex,
+     &     nnodey, numb, nxmx, nymx, 1, title, titx, tity,
      &     scalex)
 
 
@@ -2132,8 +2127,8 @@ c
       title = 'Real Je_{beta}'
       call ezconc(capr, y, freal, ff, nnodex, nnodey, numb,
      &   nxmx, nymx, nlevmax, title, titx, tity, iflag,scalex)
-      if (iflag .eq. 0) call boundary (capr, y, rho, ff, nnodex,
-     &     nnodey, numb, nxmx, nymx, nlevmax, title, titx, tity,
+       if (iflag == 0) call boundary(capr, y, rho, [1.0], nnodex,
+     &     nnodey, numb, nxmx, nymx, 1, title, titx, tity,
      &     scalex)
 
 
@@ -2146,8 +2141,8 @@ c
       title = 'Real Je_{b}'
       call ezconc(capr, y, freal, ff, nnodex, nnodey, numb,
      &   nxmx, nymx, nlevmax, title, titx, tity, iflag,scalex)
-      if (iflag .eq. 0) call boundary (capr, y, rho, ff, nnodex,
-     &     nnodey, numb, nxmx, nymx, nlevmax, title, titx, tity,
+       if (iflag == 0) call boundary(capr, y, rho, [1.0], nnodex,
+     &     nnodey, numb, nxmx, nymx, 1, title, titx, tity,
      &     scalex)
 
 c
@@ -2252,7 +2247,7 @@ c
          do j = 1, nnodey
             fmod(i,j)   = real(conjg(eb(i,j)) * eb(i,j))
             mod_Eb(i,j) = sqrt(fmod(i,j))
-c            if(i .eq. 70 .and. j .eq. 64)then
+c            if(i == 70 .and. j == 64)then
 c               write(6, *) 'R(70) = ', capr(i)
 c               write(6, *) 'Z(64) = ', y(j)
 c               write(6, *) 'mod_Eb(70, 64) = ', mod_Eb(i,j)
@@ -2340,8 +2335,8 @@ c
       title = '1/2 Re JedotE'
       call ezconc(capr, y, redotje, ff, nnodex, nnodey, numb,
      &   nxmx, nymx, nlevmax, title, titx, tity, iflag,scalex)
-      if (iflag .eq. 0) call boundary (capr, y, rho, ff, nnodex,
-     &     nnodey, numb, nxmx, nymx, nlevmax, title, titx, tity,
+       if (iflag == 0) call boundary(capr, y, rho, [1.0], nnodex,
+     &     nnodey, numb, nxmx, nymx, 1, title, titx, tity,
      &     scalex)
 
 
@@ -2355,8 +2350,8 @@ c
       title = '1/2 Re J1dotE'
       call ezconc(capr, y, redotj1, ff, nnodex, nnodey, numb,
      &   nxmx, nymx, nlevmax, title, titx, tity, iflag,scalex)
-      if (iflag .eq. 0) call boundary (capr, y, rho, ff, nnodex,
-     &     nnodey, numb, nxmx, nymx, nlevmax, title, titx, tity,
+       if (iflag == 0) call boundary(capr, y, rho, [1.0], nnodex,
+     &     nnodey, numb, nxmx, nymx, 1, title, titx, tity,
      &     scalex)
 
 
@@ -2366,8 +2361,8 @@ c
       call ezconc(capr, y, redotj2, ff, nnodex, nnodey, numb,
      &   nxmx, nymx, nlevmax, title, titx, tity, iflag,scalex)
 
-      if (iflag .eq. 0) call boundary  (capr, y, rho, ff,
-     &     nnodex, nnodey, numb, nxmx, nymx, nlevmax, title, titx, tity,
+       if (iflag == 0) call boundary(capr, y, rho, [1.0], nnodex,
+     &     nnodey, numb, nxmx, nymx, 1, title, titx, tity,
      &     scalex)
 
 c
@@ -2379,8 +2374,8 @@ c
       title = '1/2 Re J3dotE'
       call ezconc(capr, y, redotj3, ff, nnodex, nnodey, numb,
      &   nxmx, nymx, nlevmax, title, titx, tity, iflag,scalex)
-      if (iflag .eq. 0) call boundary (capr, y, rho, ff, nnodex,
-     &     nnodey, numb, nxmx, nymx, nlevmax, title, titx, tity,
+       if (iflag == 0) call boundary(capr, y, rho, [1.0], nnodex,
+     &     nnodey, numb, nxmx, nymx, 1, title, titx, tity,
      &     scalex)
 
 
@@ -2393,22 +2388,22 @@ c
       title = '1/2 Re J4dotE'
       call ezconc(capr, y, redotj4, ff, nnodex, nnodey, numb,
      &   nxmx, nymx, nlevmax, title, titx, tity, iflag,scalex)
-      if (iflag .eq. 0) call boundary (capr, y, rho, ff, nnodex,
-     &     nnodey, numb, nxmx, nymx, nlevmax, title, titx, tity,
+       if (iflag == 0) call boundary(capr, y, rho, [1.0], nnodex,
+     &     nnodey, numb, nxmx, nymx, 1, title, titx, tity,
      &     scalex)
 
       title = '1/2 Re J5dotE'
       call ezconc(capr, y, redotj5, ff, nnodex, nnodey, numb,
      &   nxmx, nymx, nlevmax, title, titx, tity, iflag,scalex)
-      if (iflag .eq. 0) call boundary (capr, y, rho, ff, nnodex,
-     &     nnodey, numb, nxmx, nymx, nlevmax, title, titx, tity,
+       if (iflag == 0) call boundary(capr, y, rho, [1.0], nnodex,
+     &     nnodey, numb, nxmx, nymx, 1, title, titx, tity,
      &     scalex)
 
       title = '1/2 Re J6dotE'
       call ezconc(capr, y, redotj6, ff, nnodex, nnodey, numb,
      &   nxmx, nymx, nlevmax, title, titx, tity, iflag,scalex)
-      if (iflag .eq. 0) call boundary (capr, y, rho, ff, nnodex,
-     &     nnodey, numb, nxmx, nymx, nlevmax, title, titx, tity,
+       if (iflag == 0) call boundary(capr, y, rho, [1.0], nnodex,
+     &     nnodey, numb, nxmx, nymx, 1, title, titx, tity,
      &     scalex)
 
 c
@@ -2421,19 +2416,19 @@ c
       title = '1/2 Re JsdotE'
       call ezconc(capr, y, redotjs, ff, nnodex, nnodey, numb,
      &   nxmx, nymx, nlevmax, title, titx, tity, iflag,scalex)
-      if (iflag .eq. 0) call boundary (capr, y, rho, ff, nnodex,
-     &     nnodey, numb, nxmx, nymx, nlevmax, title, titx, tity,
+       if (iflag == 0) call boundary(capr, y, rho, [1.0], nnodex,
+     &     nnodey, numb, nxmx, nymx, 1, title, titx, tity,
      &     scalex)
 
 c
 c***********************************************************
 c
-      if (ibackground.eq.1)then !  black background
+      if (ibackground==1)then !  black background
          ncollin = nblue
          ncolln2 = nblueviolet
       end if
 
-      if (ibackground.eq.0)then ! white background
+      if (ibackground==0)then ! white background
          ncollin = nblue
          ncolln2 = nyellow
       end if
@@ -2441,18 +2436,18 @@ c
       title = '1/2 Re JdotE'
       call ezconc(capr, y, redotjt, ff, nnodex, nnodey, numb,
      &   nxmx, nymx, nlevmax, title, titx, tity, iflag,scalex)
-      if (iflag .eq. 0) call boundary (capr, y, rho, ff, nnodex,
-     &     nnodey, numb, nxmx, nymx, nlevmax, title, titx, tity,
+       if (iflag == 0) call boundary(capr, y, rho, [1.0], nnodex,
+     &     nnodey, numb, nxmx, nymx, 1, title, titx, tity,
      &     scalex)
 
       title = 'div Q'
       call ezconc(capr, y, divq, ff, nnodex, nnodey, numb,
      &   nxmx, nymx, nlevmax, title, titx, tity, iflag,scalex)
-      if (iflag .eq. 0) call boundary (capr, y, rho, ff, nnodex,
-     &     nnodey, numb, nxmx, nymx, nlevmax, title, titx, tity,
+       if (iflag == 0) call boundary(capr, y, rho, [1.0], nnodex,
+     &     nnodey, numb, nxmx, nymx, 1, title, titx, tity,
      &     scalex)
 
-      if (dfquotient .eq. 0.0) then
+      if (dfquotient == 0.0) then
          numb = 20
       else
          numb = 1
@@ -2517,8 +2512,8 @@ c      CALL FREDDY(capd, nnodex, nkxplt, 1.0, 25.0)
       tity='Z (m)'      
       call ezconc(capr, y,wdote, ff, nnodex, nnodey, numb,
      &   nxmx, nymx, nlevmax, title, titx, tity, iflag,scalex)
-      if (iflag .eq. 0) call boundary (capr, y, rho, ff, nnodex,
-     &     nnodey, numb, nxmx, nymx, nlevmax, title, titx, tity,
+       if (iflag == 0) call boundary(capr, y, rho, [1.0], nnodex,
+     &     nnodey, numb, nxmx, nymx, 1, title, titx, tity,
      &     scalex)
 
 
@@ -2530,13 +2525,13 @@ c      CALL FREDDY(capd, nnodex, nkxplt, 1.0, 25.0)
 
 
 
-      if (ibackground.eq.1)then
+      if (ibackground==1)then
 c        black background
          ncollin = ncyan
          ncolln2 = nblueviolet
       end if
 
-      if (ibackground.eq.0)then
+      if (ibackground==0)then
 c        white background
          ncollin = nblue
          ncolln2 = nyellow
@@ -2545,16 +2540,16 @@ c        white background
       title = 'wdoti1'
       call ezconc(capr, y,wdoti1, ff, nnodex, nnodey, numb,
      &   nxmx, nymx, nlevmax, title, titx, tity, iflag,scalex)
-      if (iflag .eq. 0) call boundary (capr, y, rho, ff, nnodex,
-     &     nnodey, numb, nxmx, nymx, nlevmax, title, titx, tity,
+       if (iflag == 0) call boundary(capr, y, rho, [1.0], nnodex,
+     &     nnodey, numb, nxmx, nymx, 1, title, titx, tity,
      &     scalex)
 
 
       title = 'wdoti2'
       call ezconc(capr, y,wdoti2, ff, nnodex, nnodey, numb,
      &   nxmx, nymx, nlevmax, title, titx, tity, iflag,scalex)
-      if (iflag .eq. 0) call boundary (capr, y, rho, ff, nnodex,
-     &     nnodey, numb, nxmx, nymx, nlevmax, title, titx, tity,
+       if (iflag == 0) call boundary(capr, y, rho, [1.0], nnodex,
+     &     nnodey, numb, nxmx, nymx, 1, title, titx, tity,
      &     scalex)
 
       write(140, 3849)
@@ -2594,30 +2589,30 @@ c        white background
       title = 'wdoti3'
       call ezconc(capr, y,wdoti3, ff, nnodex, nnodey, numb,
      &   nxmx, nymx, nlevmax, title, titx, tity, iflag,scalex)
-      if (iflag .eq. 0) call boundary (capr, y, rho, ff, nnodex,
-     &     nnodey, numb, nxmx, nymx, nlevmax, title, titx, tity,
+       if (iflag == 0) call boundary(capr, y, rho, [1.0], nnodex,
+     &     nnodey, numb, nxmx, nymx, 1, title, titx, tity,
      &     scalex)
 
       title = 'wdoti4'
       call ezconc(capr, y,wdoti4, ff, nnodex, nnodey, numb,
      &   nxmx, nymx, nlevmax, title, titx, tity, iflag,scalex)
-      if (iflag .eq. 0) call boundary (capr, y, rho, ff, nnodex,
-     &     nnodey, numb, nxmx, nymx, nlevmax, title, titx, tity,
+       if (iflag == 0) call boundary(capr, y, rho, [1.0], nnodex,
+     &     nnodey, numb, nxmx, nymx, 1, title, titx, tity,
      &     scalex)
 
       title = 'wdoti5'
       call ezconc(capr, y,wdoti5, ff, nnodex, nnodey, numb,
      &   nxmx, nymx, nlevmax, title, titx, tity, iflag,scalex)
-      if (iflag .eq. 0) call boundary (capr, y, rho, ff, nnodex,
-     &     nnodey, numb, nxmx, nymx, nlevmax, title, titx, tity,
+       if (iflag == 0) call boundary(capr, y, rho, [1.0], nnodex,
+     &     nnodey, numb, nxmx, nymx, 1, title, titx, tity,
      &     scalex)
 
 
       title = 'wdot_{tot}'
       call ezconc(capr, y,wdott, ff, nnodex, nnodey, numb,
      &   nxmx, nymx, nlevmax, title, titx, tity, iflag,scalex)
-      if (iflag .eq. 0) call boundary (capr, y, rho, ff, nnodex,
-     &     nnodey, numb, nxmx, nymx, nlevmax, title, titx, tity,
+       if (iflag == 0) call boundary(capr, y, rho, [1.0], nnodex,
+     &     nnodey, numb, nxmx, nymx, 1, title, titx, tity,
      &     scalex)
 
 
@@ -2625,8 +2620,8 @@ c        white background
       title = 'Toroidal force'
       call ezconc(capr, y, fz0, ff, nnodex, nnodey, numb,
      &   nxmx, nymx, nlevmax, title, titx, tity, iflag,scalex)
-      if (iflag .eq. 0) call boundary (capr, y, rho, ff, nnodex,
-     &     nnodey, numb, nxmx, nymx, nlevmax, title, titx, tity,
+       if (iflag == 0) call boundary(capr, y, rho, [1.0], nnodex,
+     &     nnodey, numb, nxmx, nymx, 1, title, titx, tity,
      &     scalex)
 #endif
 
@@ -2643,12 +2638,7 @@ c        white background
       title = 'Mod E alpha(kx, ky)'
       call ezconc(xkxsav, xkysav, exkmod, ff, nkxplt, nkyplt, numb,
      &     nkpltdim, mkpltdim, nlevmax, title, titx, tity,
-     &     iflag, 0.25)
-
-      title='3-D plot of Mod E alpha(kx,ky)'
-      titz='Mod E alpha(kx,ky)'
-      call ezcon3d(xkxsav, xkysav, exkmod, ff, nkxplt, nkyplt, numb,
-     &   nkpltdim, mkpltdim, nlevmax, title, titx, tity, titz)
+     &     iflag, 1.)
 
 
       nmid = nkxplt / 2
@@ -2696,24 +2686,13 @@ c--   plot log of E alpha
       title = 'log E alpha(kx, ky)'
       call ezconc(xkxsav, xkysav, exklog, ff, nkxplt, nkyplt, numb,
      &     nkpltdim, mkpltdim, nlevmax, title, titx, tity,
-     &     iflag, scalex)
-
-      title='3-D plot of log E alpha(kx,ky)'
-      titz='log E alpha(kx,ky)'
-      call ezcon3d(xkxsav, xkysav, exklog, ff, nkxplt, nkyplt, numb,
-     &   nkpltdim, mkpltdim, nlevmax, title, titx, tity, titz)
-
+     &     iflag, 1.0)
 
 
       title = 'Mod E beta(kx, ky)'
       call ezconc(xkxsav, xkysav, eykmod, ff, nkxplt, nkyplt, numb,
      &     nkpltdim, mkpltdim, nlevmax, title, titx, tity,
-     &     iflag, scalex)
-
-      title='3-D plot of Mod E beta(kx,ky)'
-      titz='Mod E beta(kx,ky)'
-      call ezcon3d(xkxsav, xkysav, eykmod, ff, nkxplt, nkyplt, numb,
-     &   nkpltdim, mkpltdim, nlevmax, title, titx, tity, titz)
+     &     iflag, 1.0)
 
 
       do m = 1, nkyplt
@@ -2753,19 +2732,13 @@ c--   plot log of E beta
       title = 'log E beta(kx, ky)'
       call ezconc(xkxsav, xkysav, eyklog, ff, nkxplt, nkyplt, numb,
      &     nkpltdim, mkpltdim, nlevmax, title, titx, tity,
-     &     iflag, scalex)
-
-      title='3-D plot of log E beta(kx,ky)'
-      titz='log E beta(kx,ky)'
-      call ezcon3d(xkxsav, xkysav, eyklog, ff, nkxplt, nkyplt, numb,
-     &   nkpltdim, mkpltdim, nlevmax, title, titx, tity, titz)
-
+     &     iflag, 1.)
 
 
       title = 'Mod E b(kx, ky)'
       call ezconc(xkxsav, xkysav, ezkmod, ff, nkxplt, nkyplt, numb,
      &     nkpltdim, mkpltdim, nlevmax, title, titx, tity,
-     &     iflag, scalex)
+     &     iflag, 1.)
 
 
 !        ---------------------------------------------
@@ -2801,11 +2774,6 @@ c--   plot log of E beta
          write(144, 2849)
          write(144, 3411) ((eykmod(i,j), i = 1, nkxplt),
      &                                         j = 1, nkyplt)
-
-      title='3-D plot of Mod E b(kx,ky)'
-      titz='Mod E b(kx,ky)'
-      call ezcon3d(xkxsav, xkysav, ezkmod, ff, nkxplt, nkyplt, numb,
-     &   nkpltdim, mkpltdim, nlevmax, title, titx, tity, titz)
 
 
       do m = 1, nkyplt
@@ -2846,13 +2814,6 @@ c--   plot log of Eb
      &     nkpltdim, mkpltdim, nlevmax, title, titx, tity,
      &     iflag, 1./scalex)
 
-      title='3-D plot of log E b(kx,ky)'
-      titz='Mod E b(kx,ky)'
-      call ezcon3d(xkxsav, xkysav, ezklog, ff, nkxplt, nkyplt, numb,
-     &   nkpltdim, mkpltdim, nlevmax, title, titx, tity, titz)
-
-
-
 
 
       titx = 'R (m)'
@@ -2867,15 +2828,11 @@ c--   plot log of Eb
       title = 'Mod E alpha'
       call ezconc(capr, y, mod_Ealpha, ff, nnodex, nnodey, numb,
      &   nxmx, nymx, nlevmax, title, titx, tity, iflag,scalex)
-      if (iflag .eq. 0) call boundary (capr, y, rho, ff, nnodex,
-     &     nnodey, numb, nxmx, nymx, nlevmax, title, titx, tity,
+       if (iflag == 0) call boundary(capr, y, rho, [1.0], nnodex,
+     &     nnodey, numb, nxmx, nymx, 1, title, titx, tity,
      &     scalex)
 
 
-      title='3-D plot of Mod E alpha'
-      titz='Mod E alpha'
-      call ezcon3d(capr, y, mod_Ealpha, ff, nnodex, nnodey, numb,
-     &   nxmx, nymx, nlevmax, title, titx, tity, titz)
 
       do i = 1, nnodex
          do j = 1, nnodey
@@ -2887,19 +2844,14 @@ c--   plot log of Eb
       title = 'Mod E beta'
       call ezconc(capr, y, mod_Ebeta, ff, nnodex, nnodey, numb,
      &   nxmx, nymx, nlevmax, title, titx, tity, iflag,scalex)
-      if (iflag .eq. 0) call boundary (capr, y, rho, ff, nnodex,
-     &     nnodey, numb, nxmx, nymx, nlevmax, title, titx, tity,
+       if (iflag == 0) call boundary(capr, y, rho, [1.0], nnodex,
+     &     nnodey, numb, nxmx, nymx, 1, title, titx, tity,
      &     scalex)
 
-      title='3-D plot of Mod E beta'
-      titz='Mod Ebeta'
-      call ezcon3d(capr, y, mod_Ebeta, ff, nnodex, nnodey, numb,
-     &   nxmx, nymx, nlevmax, title, titx, tity, titz)
 
 *     ------------
 *     plot mod(Eb)
 *     ------------
-
 
       do i = 1, nnodex
          do j = 1, nnodey
@@ -2908,17 +2860,12 @@ c--   plot log of Eb
          end do
       end do
 
-      title = ' Mod Eb'
+      title = 'Mod Eb'
       call ezconc(capr, y, mod_Eb, ff, nnodex, nnodey, numb,
      &   nxmx, nymx, nlevmax, title, titx, tity, iflag,scalex)
-      if (iflag .eq. 0) call boundary (capr, y, rho, ff, nnodex,
-     &     nnodey, numb, nxmx, nymx, nlevmax, title, titx, tity,
+       if (iflag == 0) call boundary(capr, y, rho, [1.0], nnodex,
+     &     nnodey, numb, nxmx, nymx, 1, title, titx, tity,
      &     scalex)
-
-      title='3-D plot of Mod Eb'
-      titz='Mod Eb'
-      call ezcon3d(capr, y, mod_Eb, ff, nnodex, nnodey, numb,
-     &   nxmx, nymx, nlevmax, title, titx, tity, titz)
 
       write(140, 3956)
  3956 format('SCALARS mod_eb float 1')
@@ -2960,15 +2907,10 @@ c--   plot log of Eb
       title = ' Mod(E_{+})'
       call ezconc(capr, y, mod_Eplus, ff, nnodex, nnodey, numb,
      &   nxmx, nymx, nlevmax, title, titx, tity, iflag,scalex)
-      if (iflag .eq. 0) call boundary (capr, y, rho, ff, nnodex,
-     &     nnodey, numb, nxmx, nymx, nlevmax, title, titx, tity,
+       if (iflag == 0) call boundary(capr, y, rho, [1.0], nnodex,
+     &     nnodey, numb, nxmx, nymx, 1, title, titx, tity,
      &     scalex)
 
-
-      title='3-D plot of Mod Eplus'
-      titz='Mod Eplus'
-      call ezcon3d(capr, y, mod_Eplus, ff, nnodex, nnodey, numb,
-     &   nxmx, nymx, nlevmax, title, titx, tity, titz)
 
 
       write(140, 3954)
@@ -2984,7 +2926,7 @@ c--   plot log of Eb
          do j = 1, nnodey
             fmod(i,j)   = real(conjg(eminus(i,j)) * eminus(i,j))
             mod_Eminus(i,j) = sqrt(fmod(i,j))
-c            if(i .eq. 70 .and. j .eq. 64)then
+c            if(i == 70 .and. j == 64)then
 c               write(6, *) 'R(70) = ', capr(i)
 c               write(6, *) 'Z(64) = ', y(j)
 c               write(6, *) 'mod_Eminus(70, 64) = ', mod_Eminus(i,j)
@@ -2995,15 +2937,9 @@ c            end if
       title = ' Mod(Eminus)'
       call ezconc(capr, y, mod_Eminus, ff, nnodex, nnodey, numb,
      &   nxmx, nymx, nlevmax, title, titx, tity, iflag,scalex)
-      if (iflag .eq. 0) call boundary (capr, y, rho, ff, nnodex,
-     &     nnodey, numb, nxmx, nymx, nlevmax, title, titx, tity,
+       if (iflag == 0) call boundary(capr, y, rho, [1.0], nnodex,
+     &     nnodey, numb, nxmx, nymx, 1, title, titx, tity,
      &     scalex)
-
-
-      title='3-D plot of Mod Eminus'
-      titz='Mod Eminus'
-      call ezcon3d(capr, y, mod_Eminus, ff, nnodex, nnodey, numb,
-     &   nxmx, nymx, nlevmax, title, titx, tity, titz)
 
 
       write(140, 3955)
@@ -3034,8 +2970,8 @@ c            end if
       title = 'Real(E_{+})'
       call ezconc(capr, y, freal, ff, nnodex, nnodey, numb,
      &   nxmx, nymx, nlevmax, title, titx, tity, iflag,scalex)
-      if (iflag .eq. 0) call boundary (capr, y, rho, ff, nnodex,
-     &     nnodey, numb, nxmx, nymx, nlevmax, title, titx, tity,
+       if (iflag == 0) call boundary(capr, y, rho, [1.0], nnodex,
+     &     nnodey, numb, nxmx, nymx, 1, title, titx, tity,
      &     scalex)
 
       write(140, 3950)
@@ -3064,8 +3000,8 @@ c            end if
       title = 'Real(E_{minus})'
       call ezconc(capr, y, freal, ff, nnodex, nnodey, numb,
      &   nxmx, nymx, nlevmax, title, titx, tity, iflag,scalex)
-      if (iflag .eq. 0) call boundary (capr, y, rho, ff, nnodex,
-     &     nnodey, numb, nxmx, nymx, nlevmax, title, titx, tity,
+       if (iflag == 0) call boundary(capr, y, rho, [1.0], nnodex,
+     &     nnodey, numb, nxmx, nymx, 1, title, titx, tity,
      &     scalex)
 
       write(140, 3952)
@@ -3093,62 +3029,38 @@ c            end if
       title = 'B toroidal'
       call ezconc(capr, y, bzeta, ff, nnodex, nnodey, numb,
      &   nxmx, nymx, nlevmax, title, titx, tity, iflag,scalex)
-      if (iflag .eq. 0) call boundary (capr, y, rho, ff, nnodex,
-     &     nnodey, numb, nxmx, nymx, nlevmax, title, titx, tity,
+       if (iflag == 0) call boundary(capr, y, rho, [1.0], nnodex,
+     &     nnodey, numb, nxmx, nymx, 1, title, titx, tity,
      &     scalex)
-
-c      title='3-D plot of B toroidal'
-c      titz='Btor'
-c      call ezcon3d(capr, y, bzeta, ff, nnodex, nnodey, numb,
-c     &   nxmx, nymx, nlevmax, title, titx, tity, titz)
-
-c      do i = 1, nnodex
-c         write(6, 2163)i, capr(i), x(i), btau(i, 16),
-c     &      bzeta(i,16)
-c      end do
- 2163 format(i5, 1p,11e12.3)
-
 
 
       title = 'B poloidal'
       call ezconc(capr, y, btau, ff, nnodex, nnodey, numb,
      &   nxmx, nymx, nlevmax, title, titx, tity, iflag,scalex)
-      if (iflag .eq. 0) call boundary (capr, y, rho, ff, nnodex,
-     &     nnodey, numb, nxmx, nymx, nlevmax, title, titx, tity,
+       if (iflag == 0) call boundary(capr, y, rho, [1.0], nnodex,
+     &     nnodey, numb, nxmx, nymx, 1, title, titx, tity,
      &     scalex)
-
-      title='3-D plot of B poloidal'
-      titz='Bpol'
-      call ezcon3d(capr, y, btau, ff, nnodex, nnodey, numb,
-     &   nxmx, nymx, nlevmax, title, titx, tity, titz)
-
-
-
-c      title='3-D plot of safety factor'
-c      titz='q'
-c      call ezcon3d(capr, y, qsafety, ff, nnodex, nnodey, numb,
-c     &   nxmx, nymx, nlevmax, title, titx, tity, titz)
 
 
       title = 'Spx'
       call ezconc(capr, y, spx, ff, nnodex, nnodey, numb,
      &   nxmx, nymx, nlevmax, title, titx, tity, iflag,scalex)
-      if (iflag .eq. 0) call boundary (capr, y, rho, ff, nnodex,
-     &   nnodey, numb,  nxmx, nymx, nlevmax, title, titx, tity,
+       if (iflag == 0) call boundary(capr, y, rho, [1.0], nnodex,
+     &     nnodey, numb, nxmx, nymx, 1, title, titx, tity,
      &     scalex)
 
       title = 'Spy'
       call ezconc(capr, y, spy, ff, nnodex, nnodey, numb,
      &   nxmx, nymx, nlevmax, title, titx, tity, iflag,scalex)
-      if (iflag .eq. 0) call boundary (capr, y, rho, ff, nnodex,
-     &   nnodey, numb,  nxmx, nymx, nlevmax, title, titx, tity,
+       if (iflag == 0) call boundary(capr, y, rho, [1.0], nnodex,
+     &     nnodey, numb, nxmx, nymx, 1, title, titx, tity,
      &     scalex)
 
       title = 'Spz'
       call ezconc(capr, y, spz, ff, nnodex, nnodey, numb,
      &   nxmx, nymx, nlevmax, title, titx, tity, iflag,scalex)
-      if (iflag .eq. 0) call boundary (capr, y, rho, ff, nnodex,
-     &   nnodey, numb,  nxmx, nymx, nlevmax, title, titx, tity,
+       if (iflag == 0) call boundary(capr, y, rho, [1.0], nnodex,
+     &     nnodey, numb, nxmx, nymx, 1, title, titx, tity,
      &     scalex)
 
 
@@ -3609,13 +3521,13 @@ c      end do
 *     ----------------------------------------------------------------
 
 
-      if (ndisti2 .eq. 1 .or. ndisti1 .eq. 1) then
+      if (ndisti2 == 1 .or. ndisti1 == 1) then
 
-         if (ndisti1 .eq. 1)
+         if (ndisti1 == 1)
      &      open(unit=42,file='out_cql3d.coef1', status='unknown',
      &                                             form='formatted')
 
-         if (ndisti2 .eq. 1)
+         if (ndisti2 == 1)
      &      open(unit=42,file='out_cql3d.coef2', status='unknown',
      &                                             form='formatted')
 
@@ -3675,7 +3587,7 @@ c      end do
 !        read data for plotting f(u_perp, u_parallel)
 !        --------------------------------------------
          
-         if (ndisti1 .eq. 1) then
+         if (ndisti1 == 1) then
          open(unit=237,file='out237',iostat=ierr,iomsg=errio,
      &       status='old',form='formatted')
          if (ierr/=0) then
@@ -3725,7 +3637,7 @@ c      end do
          end if
 
 
-         if (ndisti2 .eq. 1) then
+         if (ndisti2 == 1) then
          open(unit=238,file='out238',status='old',form='formatted')
 
          read  (238, 309) n_u
@@ -4429,9 +4341,6 @@ c      end do
 
          call ezconcx(upara, rhon, E_kick_2d, ff, nupar, nnoderho, numb,
      &      NUPAR, nnoderho, nlevmax, title, titx, tity, iflag)
-         call ezcon3dv(upara, rhon, E_kick_2d, ff, nupar, nnoderho,
-     &      numb, NUPAR, nnoderho, nlevmax, title, titx, tity, titz)
-
 
 !        ---------------------------------------------
 !        Write E_kicks_2D.vtk file "structured points"
@@ -4471,8 +4380,8 @@ c      end do
       title = 'Real Bx wave'
       call ezconc(capr, y, freal, ff, nnodex, nnodey, numb,
      &   nxmx, nymx, nlevmax, title, titx, tity, iflag, scalex)
-      if (iflag==0) call boundary (capr, y, rho, ff, nnodex,
-     &     nnodey, numb, nxmx, nymx, nlevmax, title, titx, tity,
+       if (iflag == 0) call boundary(capr, y, rho, [1.0], nnodex,
+     &     nnodey, numb, nxmx, nymx, 1, title, titx, tity,
      &     scalex)
 
 
@@ -4488,8 +4397,8 @@ c      end do
       title = 'Real Bz wave'
       call ezconc(capr, y, freal, ff, nnodex, nnodey, numb,
      &   nxmx, nymx, nlevmax, title, titx, tity, iflag,scalex)
-      if (iflag==0) call boundary (capr, y, rho, ff, nnodex,
-     &     nnodey, numb, nxmx, nymx, nlevmax, title, titx, tity,
+       if (iflag == 0) call boundary(capr, y, rho, [1.0], nnodex,
+     &     nnodey, numb, nxmx, nymx, 1, title, titx, tity,
      &     scalex)
 
 
@@ -4504,8 +4413,8 @@ c      end do
       title = 'dxxuyy'
       call ezconc(capr, y, freal, ff, nnodex, nnodey, numb,
      &   nxmx, nymx, nlevmax, title, titx, tity, iflag,scalex)
-      if (iflag==0) call boundary (capr, y, rho, ff, nnodex,
-     &     nnodey, numb, nxmx, nymx, nlevmax, title, titx, tity,
+       if (iflag == 0) call boundary(capr, y, rho, [1.0], nnodex,
+     &     nnodey, numb, nxmx, nymx, 1, title, titx, tity,
      &     scalex)
 
 
@@ -4523,8 +4432,8 @@ c      end do
       title = 'dyyuzz'
       call ezconc(capr, y, freal, ff, nnodex, nnodey, numb,
      &   nxmx, nymx, nlevmax, title, titx, tity, iflag,scalex)
-      if (iflag==0) call boundary (capr, y, rho, ff, nnodex,
-     &     nnodey, numb, nxmx, nymx, nlevmax, title, titx, tity,
+       if (iflag == 0) call boundary(capr, y, rho, [1.0], nnodex,
+     &     nnodey, numb, nxmx, nymx, 1, title, titx, tity,
      &     scalex)
 
 
@@ -4540,8 +4449,8 @@ c      end do
       title = 'gradprlb'
       call ezconc(capr, y, freal, ff, nnodex, nnodey, numb,
      &   nxmx, nymx, nlevmax, title, titx, tity, iflag,scalex)
-      if (iflag==0) call boundary (capr, y, rho, ff, nnodex,
-     &     nnodey, numb, nxmx, nymx, nlevmax, title, titx, tity,
+       if (iflag == 0) call boundary(capr, y, rho, [1.0], nnodex,
+     &     nnodey, numb, nxmx, nymx, 1, title, titx, tity,
      &     scalex)
 
 
@@ -4558,8 +4467,8 @@ c      end do
       title = 'Real ntilda_e'
       call ezconc(capr, y, freal, ff, nnodex, nnodey, numb,
      &   nxmx, nymx, nlevmax, title, titx, tity, iflag,scalex)
-      if (iflag==0) call boundary (capr, y, rho, ff, nnodex,
-     &     nnodey, numb, nxmx, nymx, nlevmax, title, titx, tity,
+       if (iflag == 0) call boundary(capr, y, rho, [1.0], nnodex,
+     &     nnodey, numb, nxmx, nymx, 1, title, titx, tity,
      &     scalex)
 
 
@@ -4622,22 +4531,22 @@ c
       title = 'Radial force (fpsi0)'
       call ezconc(capr, y, fpsi0, ff, nnodex, nnodey, numb,
      &   nxmx, nymx, nlevmax, title, titx, tity, iflag,scalex)
-      if (iflag==0) call boundary (capr, y, rho, ff, nnodex,
-     &     nnodey, numb, nxmx, nymx, nlevmax, title, titx, tity,
+       if (iflag == 0) call boundary(capr, y, rho, [1.0], nnodex,
+     &     nnodey, numb, nxmx, nymx, 1, title, titx, tity,
      &     scalex)
 
       title = 'Poloidal force (ftheta0)'
       call ezconc(capr, y, ftheta0, ff, nnodex, nnodey, numb,
      &   nxmx, nymx, nlevmax, title, titx, tity, iflag,scalex)
-      if (iflag==0) call boundary (capr, y, rho, ff, nnodex,
-     &     nnodey, numb, nxmx, nymx, nlevmax, title, titx, tity,
+       if (iflag == 0) call boundary(capr, y, rho, [1.0], nnodex,
+     &     nnodey, numb, nxmx, nymx, 1, title, titx, tity,
      &     scalex)
 
       title = 'pressure surfaces'
       call ezconc(capr, y, pressi, ff, nnodex, nnodey, numb,
      &   nxmx, nymx, nlevmax, title, titx, tity, iflag,scalex)
-      if (iflag==0) call boundary(capr, y, rho, ff, nnodex,
-     &     nnodey, numb, nxmx, nymx, nlevmax, title, titx, tity,
+       if (iflag == 0) call boundary(capr, y, rho, [1.0], nnodex,
+     &     nnodey, numb, nxmx, nymx, 1, title, titx, tity,
      &     scalex)
 
       numb = 20
@@ -4645,8 +4554,8 @@ c
       title = 'dl/B surfaces'
       call ezconc(capr, y, dldb_tot12, ff, nnodex, nnodey, numb,
      &   nxmx, nymx, nlevmax, title, titx, tity, iflag,scalex)
-      if (iflag==0) call boundary(capr, y, rho, ff, nnodex,
-     &     nnodey, numb, nxmx, nymx, nlevmax, title, titx, tity,
+       if (iflag == 0) call boundary(capr, y, rho, [1.0], nnodex,
+     &     nnodey, numb, nxmx, nymx, 1, title, titx, tity,
      &     scalex)
 
 
@@ -4661,8 +4570,8 @@ c
       title = 'E_{+} flux plot'
       call ezconc(capr, y, freal, ff, nnodex, nnodey, numb,
      &   nxmx, nymx, nlevmax, title, titx, tity, iflag,scalex)
-      if (iflag==0) call boundary (capr, y, rho, ff, nnodex,
-     &     nnodey, numb, nxmx, nymx, nlevmax, title, titx, tity,
+       if (iflag == 0) call boundary(capr, y, rho, [1.0], nnodex,
+     &     nnodey, numb, nxmx, nymx, 1, title, titx, tity,
      &     scalex)
 
 
@@ -4679,8 +4588,8 @@ c
       title = 'E_{-} flux plot'
       call ezconc(capr, y, freal, ff, nnodex, nnodey, numb,
      &   nxmx, nymx, nlevmax, title, titx, tity, iflag,scalex)
-      if (iflag==0) call boundary (capr, y, rho, ff, nnodex,
-     &     nnodey, numb, nxmx, nymx, nlevmax, title, titx, tity,
+       if (iflag == 0) call boundary(capr, y, rho, [1.0], nnodex,
+     &     nnodey, numb, nxmx, nymx, 1, title, titx, tity,
      &     scalex)
 
 
@@ -4698,8 +4607,8 @@ c
       title = 'xkperp flux plot'
       call ezconc(capr, y, freal, ff, nnodex, nnodey, numb,
      &   nxmx, nymx, nlevmax, title, titx, tity, iflag,scalex)
-      if (iflag==0) call boundary (capr, y, rho, ff, nnodex,
-     &     nnodey, numb, nxmx, nymx, nlevmax, title, titx, tity,
+       if (iflag == 0) call boundary(capr, y, rho, [1.0], nnodex,
+     &     nnodey, numb, nxmx, nymx, 1, title, titx, tity,
      &     scalex)
 
 
@@ -5048,8 +4957,8 @@ c        color movie:
 c         call pseudo(capr, y, freal, ff, nnodex, nnodey, numb,
 c     &      nxmx, nymx, nlevmax, title, titx, tity, iflag,scalex)
 
-         if (iflag==0) call boundary (capr, y, rho, ff, nnodex,
-     &        nnodey, numb,    nxmx, nymx, nlevmax, title, titx, tity,
+       if (iflag == 0) call boundary(capr, y, rho, [1.0], nnodex,
+     &     nnodey, numb, nxmx, nymx, 1, title, titx, tity,
      &     scalex)
 
       end do
@@ -5347,9 +5256,9 @@ c        flevel(i) = fmin + (i - 0.5) * df / 1000.
          flevel(i) = fmin + (i - 0.5) * df
       end do
 
-      if(nlevel.eq.1)flevel(1)=1.0e-03
+      if(nlevel==1)flevel(1)=1.0e-03
 
-      if(nlevel.eq.4)then
+      if(nlevel==4)then
          flevel(1)=1.0
          flevel(2)=2.0
          flevel(3)=3.0
@@ -5357,7 +5266,7 @@ c        flevel(i) = fmin + (i - 0.5) * df / 1000.
       endif
 
 
-      if(nlevel.eq.15)then
+      if(nlevel==15)then
          flevel(1)=1.0
          flevel(2)=2.0
          flevel(3)=3.0
@@ -5407,27 +5316,19 @@ c--Make a bit larger so the boundary doesn't get clipped
       nysub=0
 
 c--Advance graphics frame and get ready to plot
-      write(*,*) 'checkpt 1 fieldws'
-!      call pgsci(nblack)
+      call pgsci(nblack)
       call pgenv(xmin, xmax, ymin, ymax, 1, 0)
-      write(*,*) 'checkpt 1b fieldws'
 
 c Call plotter once for f < 0 (dashed), once for f > 0 (solid lines).
 
       if(nlevlt .gt. 0) then
          
          call pgsci(nmagenta)
-         write(*,*) 'checkpt 1c fieldws',shape(f),nrmax,nthmax,
-     &    nr,nth, ilevlt,nlevlt,ilevgt,nlevgt,
-     &        flevel(ilevlt:ilevlt+nlevlt-1),'xxx',
-     &        flevel(ilevgt:ilevgt+nlevgt-1)
-      write(*,*) 'checkpt 1d fieldws'         
          call pgcont(f, nrmax, nthmax, 1, nr, 1, nth, 
      &        flevel(ilevlt:ilevlt+nlevlt-1), nlevlt, tr)
 !         call pgconl(f, nrmax, nthmax, 1, nr, 1, nth, flevel(ilevlt),
 !              nlevlt, tr)
       end if
-      write(*,*) 'checkpt 2 fieldws'
 
       if(nlevgt .gt. 0) then
 #ifdef PDEBUG         
@@ -5546,7 +5447,7 @@ c        flevel(i) = fmin + (i - 0.5) * df / 1000.
 
       if (nlevel==1) flevel(1) = 1.0
 
-      if(nlevel.eq.4)then
+      if(nlevel==4)then
          flevel(1)=1.0
          flevel(2)=2.0
          flevel(3)=3.0
@@ -5554,7 +5455,7 @@ c        flevel(i) = fmin + (i - 0.5) * df / 1000.
       endif
 
 
-      if(nlevel.eq.15)then
+      if(nlevel==15)then
          flevel(1)=1.0
          flevel(2)=2.0
          flevel(3)=3.0
@@ -5730,7 +5631,7 @@ c         flevel(1) = fmin + df /  35000.
       endif
 
 
-      if(nlevel.eq.4)then
+      if(nlevel==4)then
          flevel(1)=1.0
          flevel(2)=2.0
          flevel(3)=3.0
@@ -5738,7 +5639,7 @@ c         flevel(1) = fmin + df /  35000.
       endif
 
 
-      if(nlevel.eq.10)then
+      if(nlevel==10)then
          flevel(1)=1.0
          flevel(2)=2.0
          flevel(3)=3.0
@@ -5814,228 +5715,6 @@ c Call plotter once for f < 0 (dashed), once for f > 0 (solid lines).
       end
 c
 c*********************************************************************
-c
-      subroutine ezconz(r, theta, f, flevel, nr, nth, nlevel,
-     &   nrmax, nthmax, nlevmax, title, titx, tity)
-
-      implicit none
-
-      integer:: nxmx, ncolln10, imark, ncolln9, nwheat, ngrey, naqua,
-     &   npink, nblueviolet, ncyan, nbrown, nblue, nyellow, ngreen,
-     &   nblack, nred, nturquoise, ncolln6, ncolln7, ncolln4, ncolln5,
-     &   ncolln8, nmodes, nwhite, ncolbox, nmagenta, nsalmon, ncolln2,
-     &   ncolln3, ncolbrd, ncolln1, n0, i, nnode, ibackground, iant,
-     &   nndm1
-
-      integer:: nlevlt, ilevlt, nlevgt, ilevgt, nxsub, nysub, nth, nr,
-     &   nrmax, nlevel, nthmax, ncollab, ncolion, nlevmax, ncollin,
-     &     ncolelec, j
-
-      real:: fmin,ymax,df, fmax, eps,xtick, ytick, xpmax, xpmin, ypmax,
-     &   ypmin, theta, r, flevel, f, xmin, ymin, xmax
-
-      real:: xmaxz, xminz, ymaxz, yminz
-
-      dimension r(nrmax),theta(nthmax)
-      dimension f(nrmax, nthmax)
-      dimension flevel(nlevmax)
-      character(8):: xopt,yopt
-      character(32):: title
-      character(32):: titx
-      character(32):: tity
-
-      common/colcom/nblack,nred,nyellow,ngreen,naqua,npink,
-     &    nwheat,ngrey,nbrown,nblue,nblueviolet,ncyan,
-     &    nturquoise,nmagenta,nsalmon,nwhite,ncolbox,ncolbrd,
-     &    ncolion,ncolelec,ncollin,ncollab,ncolln2
-      common/zoom/ xmaxz, xminz, ymaxz, yminz
-
-
-      call a1mnmx(r, nrmax, nr, xmin, xmax)
-      call a1mnmx(theta, nthmax, nth, ymin, ymax)
-!      xmin = MINVAL(r)
-!      xmax = MAXVAL(r)
-!      ymin = MINVAL(theta)
-!      ymax = MAXVAL(theta)
-
-c--set up contour levels
-
-c      call a2dmnmx_r4(f, nrmax, nthmax, nr, nth, fmin, fmax)
-
-
-      fmax=f(2, 1)
-      fmin=fmax
-      do j = 1, nth
-         do i = 2, nr - 1
-            if (r(i) .gt. xminz .and. r(i) .le. xmaxz .and.
-     &         theta(j) .gt. yminz .and. theta(j) .le. ymaxz) then
-               fmax = max(fmax, f(i, j))
-               fmin = min(fmin, f(i, j))
-            end if
-         end do
-      end do
-
-      if(fmax==0.0 .and. fmin==0.0)return
-
-
-      df = abs(fmax - fmin) / float(nlevel)
-      do i = 1, nlevel
-c        flevel(i) = fmin + (i - 0.5) * df / 1000.
-         flevel(i) = fmin + (i - 0.5) * df
-      end do
-
-      if(nlevel==1)flevel(1) = 1.0e-03
-
-      if(nlevel.eq.4)then
-         flevel(1)=1.0
-         flevel(2)=2.0
-         flevel(3)=3.0
-         flevel(4)=4.0
-      endif
-
-c Split contours into two parts, f > 0, and f < 0.
-c Dashed contours will be at levels 'ilevlt' through 'ilevlt+nlevlt'.
-c Solid  contours will be at levels 'ilevgt' through 'ilevgt+nlevgt'.
-
-      ilevlt = 1
-      nlevlt = 0
-      do i = 1, nlevel
-         if(flevel(i) .gt. 0.) exit
-         nlevlt = nlevlt + 1
-      end do
-
-      ilevgt = ilevlt + nlevlt
-      nlevgt = nlevel - nlevlt
-
-
-c--Advance graphics frame and get ready to plot
-c     call pladv(0)
-c     call plcol(ncolbox)
-
-      xmin = xminz
-      xmax = xmaxz
-      ymax = ymaxz
-      ymin = yminz
-
-c     call plenv(xmin, xmax, ymin, ymax, 1, 0)
-c--Scale window to user coordinates
-c--Make a bit larger so the boundary doesn't get clipped
-      eps=0.05
-      xpmin = xmin - abs(xmin) * eps
-      xpmax = xmax + abs(xmax) * eps
-      ypmin = ymin - abs(ymin) * eps
-      ypmax = ymax + abs(ymax) * eps
-c     call pllsty(1)
-c     call plvpas(0.15,0.85,0.15,0.85,0.0)
-c     call plwind(xpmin,xpmax,ypmin,ypmax)
-      xopt='bstn'
-      yopt='bstn'
-      xtick=0.
-      nxsub=0
-      ytick=0.
-      nysub=0
-c     call plbox(xopt,xtick,nxsub,yopt,ytick,nysub)
-
-c Call plotter once for f < 0 (dashed), once for f > 0 (solid lines).
-
-      if(nlevlt .gt. 0) then
-
-c        call plwid(0.1)
-c     call pllsty(4)
-c     call plcol(ncolln2)
-c        call plcol(nyellow)
-
-c     call plcon1(f, nrmax, nthmax, 1, nr, 1, nth, flevel(ilevlt),
-c     &      nlevlt, r, theta)
-      endif
-
-      if(nlevgt .gt. 0) then
-
-c        call plwid(10)
-c     call pllsty(1)
-c     call plcol(ncollin)
-c        call plcol(nblue)
-
-c     call plcon1(f, nrmax, nthmax, 1, nr, 1, nth, flevel(ilevgt),
-c     &      nlevgt, r, theta)
-      endif
-
-c     call plcol(ncollab)
-c     call pllab(titx,tity,title)
-      return
-      end
-c
-c*********************************************************************
-c
-      subroutine ezcon3d(r,theta,f,flevel,nr,nth,nlevel,
-     &   nrmax,nthmax,nlevmax,title,titx,tity,titz)
-
-      implicit none
-
-      integer:: nxmx, ncolln10, imark, ncolln9, nwheat, ngrey, naqua,
-     &   npink, nblueviolet, ncyan, nbrown, nblue, nyellow, ngreen,
-     &   nblack, nred, nturquoise, ncolln6, ncolln7, ncolln4, ncolln5,
-     &   ncolln8, nmodes, nwhite, ncolbox, nmagenta, nsalmon, ncolln2,
-     &   ncolln3, ncolbrd, ncolln1, n0, i, nnode, ibackground, iant,
-     &   nndm1
-
-      integer:: nlevlt, ilevlt, nlevgt, ilevgt, nxsub, nysub, nth, nr,
-     &   nrmax, nlevel, nthmax, ncollab, ncolion, nlevmax, ncollin,
-     &    ncolelec
-
-      real:: fmin,ymax,df, fmax, eps,xtick, ytick, xpmax, xpmin, ypmax,
-     &   ypmin, xmin, ymin, xmax
-
-      real:: r(nrmax), theta(nthmax)
-      real:: f(nrmax, nthmax)
-      real:: flevel(nlevmax)
-      character(8):: xopt,yopt
-      character(32):: title
-      character(32):: titx
-      character(32):: tity
-      character(32):: titz
-
-      common/colcom/nblack,nred,nyellow,ngreen,naqua,npink,
-     &    nwheat,ngrey,nbrown,nblue,nblueviolet,ncyan,
-     &    nturquoise,nmagenta,nsalmon,nwhite,ncolbox,ncolbrd,
-     &    ncolion,ncolelec,ncollin,ncollab,ncolln2
-
-      call a1mnmx(r, nrmax, nr, xmin, xmax)
-      call a1mnmx(theta, nthmax, nth, ymin, ymax)
-!      xmin = MINVAL(r)
-!      xmax = MAXVAL(r)
-!      ymin = MINVAL(theta)
-!      ymax = MAXVAL(theta)
-
-c--set up contour levels
-      call a2dmnmx_r4(f, nrmax, nthmax, nr, nth, fmin, fmax)
-
-      if(fmax==0.0 .and. fmin==0.0)return
-      df = abs(fmax - fmin) / float(nlevel)
-
-c      write(6, 100)fmin, fmax
-  100 format(1p,8e12.4)
-
-
-c--Advance graphics frame and get ready to plot
-c     call plcol(ncolbox)
-c     call plenv(-2.5, 2.5, -2.5, 4.0, 0, -2)
-c     call plenv(-2.3, 1.8, -1.5, 3.5, 0, -2)
-
-c     call plw3d(2.,4.,3.,xmin,xmax,ymin,ymax,fmin,fmax,30.,30.)
-c     call plschr(0.,.50)
-c     call plbox3('binstu',titx,0.0,0,'binstu',
-c    *     tity,0.0,0,'binstu',titz,0.0,0)
-c     call plcol(ngreen)
-c     call plmesh(r,theta,f,nr,nth,3,nrmax)
-c     call plschr(0.,1.0)
-c     call plcol(ncollab)
-c     call plmtex('t',1.0,0.5,0.5,title)
-      return
-      end
-
-c
-c********************************************************************
 c
       subroutine boundary(r, theta, f, flevel, nr, nth, nlevel,
      &   nrmax, nthmax, nlevmax, title, titx, tity, scale)
@@ -6122,77 +5801,6 @@ c--Plot boundary
       end
 c
 c*********************************************************************
-c
-      subroutine ezcon3dv(r,theta,f,flevel,nr,nth,nlevel,
-     &   nrmax,nthmax,nlevmax,title,titx,tity,titz)
-
-      implicit none
-
-      integer:: nxmx, ncolln10, imark, ncolln9, nwheat, ngrey, naqua,
-     &   npink, nblueviolet, ncyan, nbrown, nblue, nyellow, ngreen,
-     &   nblack, nred, nturquoise, ncolln6, ncolln7, ncolln4, ncolln5,
-     &   ncolln8, nmodes, nwhite, ncolbox, nmagenta, nsalmon, ncolln2,
-     &   ncolln3, ncolbrd, ncolln1, n0, i, nnode, ibackground, iant,
-     &   nndm1
-
-      integer:: nlevlt, ilevlt, nlevgt, ilevgt, nxsub, nysub, nth, nr,
-     &   nrmax, nlevel, nthmax, ncollab, ncolion, nlevmax, ncollin,
-     &     ncolelec
-
-      real:: fmin,ymax, df, fmax, eps,xtick, ytick, xpmax, xpmin, ypmax,
-     &   ypmin, xmin, ymin, xmax
-
-
-      real:: r(nrmax), theta(nthmax)
-      real:: f(nrmax, nthmax)
-      real:: flevel(nlevmax)
-      character(8):: xopt,yopt
-      character(32):: title
-      character(32):: titx
-      character(32):: tity
-      character(32):: titz
-
-      common/colcom/nblack,nred,nyellow,ngreen,naqua,npink,
-     &    nwheat,ngrey,nbrown,nblue,nblueviolet,ncyan,
-     &    nturquoise,nmagenta,nsalmon,nwhite,ncolbox,ncolbrd,
-     &    ncolion,ncolelec,ncollin,ncollab,ncolln2
-
-      call a1mnmx(r, nrmax, nr, xmin, xmax)
-      call a1mnmx(theta, nthmax, nth, ymin, ymax)
-!      xmin = MINVAL(r)
-!      xmax = MAXVAL(r)
-!      ymin = MINVAL(theta)
-!      ymax = MAXVAL(theta)
-
-c--set up contour levels
-      call a2dmnmx_r4(f, nrmax, nthmax, nr, nth, fmin, fmax)
-
-      if(fmax==0.0 .and. fmin==0.0)return
-      df = abs(fmax - fmin) / float(nlevel)
-
-c      write(6, 100)fmin, fmax
-  100 format(1p,8e12.4)
-
-
-c--Advance graphics frame and get ready to plot
-c     call plcol(ncolbox)
-c     call plenv(-2.5, 2.5, -2.5, 4.0, 0, -2)
-c        call plenv(-2.3, 1.8, -1.5, 3.5, 0, -2)
-c     call plw3d(3.,3.,3.,xmin,xmax,ymin,ymax,fmin,fmax,30.,30.)
-
-c     call plschr(0.,.50)
-c     call plbox3('binstu',titx,0.0,0,'binstu',
-c     *     tity,0.0,0,'binstu',titz,0.0,0)
-c     call plcol(ngreen)
-c     call plmesh(r,theta,f,nr,nth,3,nrmax)
-c     call plschr(0.,1.0)
-c     call plcol(ncollab)
-c     call plmtex('t',1.0,0.5,0.5,title)
-      return
-      end
-
-c
-c********************************************************************
 c
 
       subroutine ezplot3(title, titll, titlr, x1, y1, y2, y3, y4,
@@ -7584,9 +7192,9 @@ c        flevel(i) = fmin + (i - 0.5) * df / 1000.
          flevel(i) = fmin + (i - 0.5) * df
       end do
 
-      if(nlevel0.eq.1)flevel(1)=1.0e-03
+      if(nlevel0==1)flevel(1)=1.0e-03
 
-      if(nlevel0.eq.4)then
+      if(nlevel0==4)then
          flevel(1)=1.0
          flevel(2)=2.0
          flevel(3)=3.0
@@ -7925,8 +7533,8 @@ c        write (6, *) "df = ", df
          flevel(i) = fmin + (i - 0.5) * df
       end do
 
-      if(nlevel0.eq.1)flevel(1)=1.0e-03
-      if(nlevel0.eq.4)then
+      if(nlevel0==1)flevel(1)=1.0e-03
+      if(nlevel0==4)then
          flevel(1)=1.0
          flevel(2)=2.0
          flevel(3)=3.0
@@ -8040,7 +7648,7 @@ c*********************************************************************
 c
 
       subroutine pseudo(r, theta, f, flevel, nr, nth, nlevel,
-     &   nrmax, nthmax, nlevmax, title, titx, tity, iflag)
+     &   nrmax, nthmax, nlevmax, title, titx, tity, iflag,scale)
 
       implicit none
 
@@ -8052,7 +7660,7 @@ c
      &   nndm1, norange
 
       real:: fmin,ymax,df, fmax, eps,xtick, ytick, xpmax, xpmin, ypmax,
-     &   ypmin, theta, r, flevel, f, xmin, ymin, xmax
+     &   ypmin, theta, r, flevel, f, xmin, ymin, xmax,scale
       integer:: nlevlt, ilevlt, nlevgt, ilevgt, nxsub, nysub, nth, nr,
      &   nrmax, nlevel, nthmax, ncollab, ncolion, nlevmax, ncollin,
      &    ncolelec, iflag
@@ -8064,9 +7672,14 @@ c
       dimension flevel(nlevmax)
       character(8):: xopt,yopt
       character(32):: title
-      character(32):: titx
+      character(32):: titx, titx_mod
       character(32):: tity
 
+      if (scale/=1.0) then
+         write(titx_mod,'(A25,"*",F6.2 )') trim(adjustl(titx)), scale
+         write(*,*) 'title adjusted', titx_mod
+      end if
+      
       nwhite = 0
       nblack = 1
       nred = 2
@@ -8077,10 +7690,10 @@ c
       nyellow = 7
       norange = 8
 
-      dx = r(2) - r(1)
+      dx = (r(2) - r(1)) * scale
       dy = theta(2) - theta(1)
 
-      tr(1) = r(1) - dx
+      tr(1) = r(1)*scale - dx
       tr(2) = dx
       tr(3) = 0.0
       tr(4) = theta(1) - dy
@@ -8088,7 +7701,7 @@ c
       tr(6) = dy
 
 
-      call a1mnmx(r, nrmax, nr, xmin, xmax)
+      call a1mnmx(r*scale, nrmax, nr, xmin, xmax)
       call a1mnmx(theta, nthmax, nth, ymin, ymax)
 !      xmin = MINVAL(r)
 !      xmax = MAXVAL(r)
@@ -8123,7 +7736,11 @@ c--Advance graphics frame and get ready to plot
 
 
       call pgsci(nblack)
-      call pglab(titx, tity, title)
+      if (scale/=1.0) then      
+         call pglab(titx_mod, tity, title)
+      else
+         call pglab(titx, tity, title)
+      end if      
 
   310 format(1p,6e12.4)
   312 format(i10, 1p,6e12.4)
@@ -8493,11 +8110,11 @@ C
 
       X = DX+DELTAX*NY
       IF(.NOT.VISBLE) CALL PGMOVE(X,ARRAY(KI,1))
-      IF(KI.EQ.1) GOTO 180
+      IF(KI==1) GOTO 180
       CALL PGDRAW(X,DELTAY*(KI+1))
       KI = KI+INCX
       IF(KI.GT.NX) GOTO 180
-      IF(KI.EQ.1) GOTO 120
+      IF(KI==1) GOTO 120
   160 DELTAX = -DELTAX
       DX = DELTAX*(1-KI-NY)
       X = DX+DELTAX
@@ -8535,8 +8152,8 @@ C
 C
 C No: calculate point where this line vanishes
 C
-   10 IF(LEFT.LE.NX .OR. MOD(LEFT-1,NX).EQ.0 .OR.
-     &     RIGHT.LE.NX .OR. MOD(RIGHT-1,NX).EQ.0) GOTO 100
+   10 IF(LEFT.LE.NX .OR. MOD(LEFT-1,NX)==0 .OR.
+     &     RIGHT.LE.NX .OR. MOD(RIGHT-1,NX)==0) GOTO 100
       AL = ABS(ARRAY(LEFT))
       AR = ABS(ARRAY(RIGHT))
       IF(ARRAY(LEFT).LT.0.0) GOTO 70
@@ -8636,19 +8253,19 @@ C
       DATA AB /0.0, 0.0, 0.3, 0.3, 0.7, 0.7, 0.7, 0.7, 0.9, 0.9,
      :         0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0/
 C
-      IF (TYPE.EQ.1) THEN
+      IF (TYPE==1) THEN
 C        -- gray scale
          CALL PGCTAB(GL, GR, GG, GB, 2, CONTRA, BRIGHT)
-      ELSE IF (TYPE.EQ.2) THEN
+      ELSE IF (TYPE==2) THEN
 C        -- rainbow
          CALL PGCTAB(RL, RR, RG, RB, 9, CONTRA, BRIGHT)
-      ELSE IF (TYPE.EQ.3) THEN
+      ELSE IF (TYPE==3) THEN
 C        -- heat
          CALL PGCTAB(HL, HR, HG, HB, 5, CONTRA, BRIGHT)
-      ELSE IF (TYPE.EQ.4) THEN
+      ELSE IF (TYPE==4) THEN
 C        -- weird IRAF
          CALL PGCTAB(WL, WR, WG, WB, 10, CONTRA, BRIGHT)
-      ELSE IF (TYPE.EQ.5) THEN
+      ELSE IF (TYPE==5) THEN
 C        -- AIPS
          CALL PGCTAB(AL, AR, AG, AB, 20, CONTRA, BRIGHT)
       END IF

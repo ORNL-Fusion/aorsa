@@ -775,6 +775,7 @@ c      write(29,1000)nkzm
       mz = nyeqd
       ma = nxeqd
       write(*,*) 'DCON-2 output'
+      if(myid==0) write(6, *) "ipsi,psis(ipsi),rho_tors(ipsi)"
       do ipsi = 1, ma
          psis(ipsi) = agrid(ipsi)
          fs(ipsi) = abs(fpsi(ipsi))
@@ -784,7 +785,6 @@ c      write(29,1000)nkzm
          rho_tors(ipsi) = rhoeqdsk(ipsi)
 
          qs1(ipsi) = dqpsida(ipsi)
-         if(myid==0) write(6, *) "ipsi,psis(ipsi),rho_tors(ipsi)"
          if(myid==0) write(6, 1312) ipsi,psis(ipsi),rho_tors(ipsi)
       end do
 
@@ -795,7 +795,7 @@ c      write(29,1000)nkzm
 
       xwleft = rwleft - rt
       xwright = rwright - rt
-      write(*,*) 'xwleft',xwleft,rwleft,rt,rwright
+      if (myid==0) write(*,*) 'xwleft',xwleft,rwleft,rt,rwright
 
 *--------------------------------------------
 *--   Define x mesh: x(i), xprime(i), capr(i)
@@ -804,7 +804,8 @@ c--   xprime: 0 to xmax
 c--   x(i) : -xmax / 2.0   to   xmax / 2.0
       dx = xmax / nnodex
       
-      diffmin = 1.0e+05  !start with large value and reduce at each step
+      diffmin = 1.0e+05         !start with large value and reduce at each step
+      if (myid==0) write(6, *)"i, i0, xprime(i), x(i), capr(i),diff"
       do i = 1, nnodex
          xprime(i) = (i - 1) * dx
      &      + dx / 2.0
@@ -820,7 +821,7 @@ c--   Note: the code gives slightly smoother results with dx/2.0 added
             i0 = i
          end if
 
-         write(6, 1314)i, i0, xprime(i), x(i), capr(i), diff
+         if(myid==0) write(6, 1314)i, i0, xprime(i), x(i), capr(i),diff
 
       end do
 

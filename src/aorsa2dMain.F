@@ -1182,8 +1182,10 @@ c     &         itable,jtable,ntable,mtable
 
          open(unit=963, file='namelist_input',
      &                               status='unknown', form='formatted')
+         if (.not. plot_only)
+     &    open(unit=15, file='out15', status='unknown',
+     &    form='formatted')
 
-         open(unit=15, file='out15', status='unknown', form='formatted')
          open(unit=166,file='bharvey_3d',status='unknown', !also aorsa_flds_xyz.dat in mcgo for nphi>1
      &                                                 form='formatted')
          if(nphi_sum_only .neqv. .true.) then
@@ -3358,7 +3360,7 @@ c                  antlc = pi / (xk0 * antlen)
          end do
       end do
       end do nant_loop !k
-      write(15,*) 'psiant', psiant,rant
+      if (myid==0) write(15,*) 'psiant', psiant,rant
 *     ----------------------------
 *     find maximum antenna current
 *     ----------------------------
@@ -5160,7 +5162,6 @@ c           call flush
       allocate(p_amat(p_amat_dim))
       p_amat(:) = cmplx(0.0,0.0)
 
-
       if(write_for_azzam)then
         allocate(p_amat_copy(p_amat_dim))
         p_amat_copy(:) = cmplx(0.0,0.0)
@@ -5178,17 +5179,16 @@ c           call flush
       call descinit( desc_amat, nrow,ncol, mb,nb, 0,0, icontxt,
      &         lld, info )
       
-!      call descinit( desc_amat,nrow,ncol,mb,nb,0,0,icontxt,lld,info )
-!      if (.false.) then (info.ne.0) then
+      if (myid==0) then
         write(6,*) '** descinit for amat returns info = ', info
         write(6,*) 'lld = ', lld
         write(15,*) '** descinit for amat returns info = ', info
         write(15,*) 'lld = ', lld
         write(6,*) 'nrow,mb: ',nrow,mb
-!        stop '** error ** '
-      !endif
+        !        stop '** error ** '
+      end if
 
-
+      
       call pzgecon('1', nrow, p_amat, 1, 1, desc_amat, anorm, rcond,
      &          sworkn, -1, srwork, -1, info)
 
@@ -7763,7 +7763,7 @@ c                     if (upshift .eq. 0) xkprl = nphi / rt
 
          end do
       end do
-
+      write(*,*) '*********** Checkpt 0'
 !*     -------------------------------------------
 !*     Calculate total plasma current in Lab frame
 !*     -------------------------------------------
@@ -7817,6 +7817,7 @@ c           ntilda_e(i,j) = rho_pla(i,j) / qe
 
          end do
       end do
+      write(*,*) '*********** Checkpt 1'
 
 !*     -------------------------------------------------
 !*     Calculate charge density (rho_ant) on the antenna:
@@ -7827,13 +7828,15 @@ c           ntilda_e(i,j) = rho_pla(i,j) / qe
             djxdx = (xjx(i+1, j) - xjx(i-1, j)) / (2.0 * dx)
             djydy = (xjy(i, j+1) - xjy(i, j-1)) / (2.0 * dy)
 
-            rho_ant(i,j) = (djxdx + djydy + xjx(i,j)/capr(i)
-     &                     + zi * nphi / capr(i) * xjz(i,j) )
-     &                  / (zi * omgrf)
+            rho_ant(i,j) = (  djxdx + djydy
+     &                   + xjx(i,j)/min(capr(i),1.e-3)
+     &                   + zi * nphi / min(capr(i),1.e-3) * xjz(i,j) )
+     &                   / (zi * omgrf)
 
          end do
       end do
 
+      write(*,*) '*********** Checkpt 2'
 
       t1 = second1(dummy)
 
@@ -7962,6 +7965,7 @@ c           ntilda_e(i,j) = rho_pla(i,j) / qe
      &   nkperp, lmaxdim, nzeta_wdote, theta_,
      &   n_theta_max, n_psi_max, i_psi_eq, n_theta_, dldbavg,
      &   n_bin, upshift, i_write, xk_cutoff)
+      write(*,*) '*********** Checkpt 3'
 
 
       if (use_new_wdot .eqv. .true.) then
@@ -7992,6 +7996,7 @@ c           ntilda_e(i,j) = rho_pla(i,j) / qe
      &   z2_table1, ntable, mtable, zetai_table, dKdL_table,
      &   nmax, mmax)
       end if
+      write(*,*) '*********** Checkpt 4'
 
 
       tmin = (second1(dummy) - t1e) / 60.
@@ -11187,7 +11192,7 @@ c--      Calculate species fractions from Wdot:
 
          tmin = (second1(dummy) - t1) / 60.
          write(6 , 2846) tmin
-         write(15, 2846) tmin
+         if (.not. plot_only) write(15, 2846) tmin
       end if
 
  2846 format('time to do plots =', f9.3, ' min')
@@ -11450,9 +11455,9 @@ c      write(6,*) "finished plots; starting deallocation"
       ttotal = time/60.
 
       if (myid==0) then
-         write(15,162)
+         if (.not. plot_only) write(15,162)
          write(6, 162)
-         write(15,899) ttotal
+         if (.not. plot_only) write(15,899) ttotal
          write(6, 899) ttotal
       endif
 
@@ -11647,11 +11652,11 @@ c      write(6,*) "finished plots; starting deallocation"
 
          tmin = (second1(dummy) - t1) / 60.
          write(6 , 2847) tmin
-         write(15, 2847) tmin
+         if (.not. plot_only) write(15, 2847) tmin
 
       end if
 
-      if (myid==0) then
+      if (myid==0 .and. .not. plot_only) then
          close (15)
       endif
 
